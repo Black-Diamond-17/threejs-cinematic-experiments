@@ -1,0 +1,42 @@
+EXPERIMENT 002 — AUDIO CUE SHEET
+Runtime: 02:00 | Format: 9:16 vertical | Visual master: experiment_002_two_minute_world.html
+
+AUDIO STRATEGY
+Use ElevenLabs for the soundtrack and sound design. Do not ask the 3D renderer/Gemma to create the final audio. Generate one continuous 120-second music bed (or two 60-second halves with a seamless join), then add short sound effects as separate clips. Assemble and sync everything in ElevenCreative Studio or CapCut. Keep the music under the effects; avoid constant loud impacts.
+
+TIMELINE / VISUAL / AUDIO CUES
+00:00–00:15  Cosmic city reveal. Start with a low atmospheric synth drone, distant airy shimmer, and a restrained rising texture. No narration.
+00:15–00:30  Camera descends toward the skyline. Add a soft stereo pass-by whoosh as the camera sweeps, plus subtle city ambience.
+00:30–00:45  Traffic and data drones become noticeable. Add quiet futuristic electric hums and two or three delicate digital passes; do not make every drone beep.
+00:45–00:48  Transformation foreshadow. Introduce a rising sub-bass pulse and a faint crystalline ticking texture.
+00:48–01:00  First fold movement. Add a gradual mechanical unfolding/servo texture, airy rising whoosh, and a restrained low pulse.
+01:00–01:15  Buildings lift and rotate into formation. Use several spaced metallic/ceramic movement sounds, each aligned to visible movement; build the music rhythm and tension.
+01:15–01:24  Roads and sectors converge; transformation completes. Add a broad layered whoosh, then a deep cinematic impact exactly as the crystal locks into place at 01:24.
+01:24–01:45  Crystal hero hold. Let the music open into its widest, most beautiful section. Add a delicate glassy shimmer and low energy hum; keep effects sparse so the image can breathe.
+01:45–02:00  City unfolds and the sequence resolves. Add a reverse whoosh / soft release, then let the music resolve back toward the opening atmosphere. End with a tail that can connect to the opening if you want a seamless loop.
+
+ELEVENLABS GENERATION PROMPTS
+1) MUSIC BED (120 seconds; if the tool limits duration, generate 2 x 60 seconds):
+“Cinematic futuristic science-fiction score, 90 BPM, atmospheric and elegant rather than aggressive. Begin with mysterious spacious synth pads and delicate high-frequency starscape textures. Gradually introduce a restrained pulsing low-end and subtle rhythmic electronic percussion. Build tension from the halfway point with rising strings and warm analog synths, then deliver a majestic crystalline reveal around 01:24. Hold a luminous, awe-inspiring chord progression, then gently resolve into the same spacious atmosphere as the opening. Instrumental only, no vocals, no abrupt ending, polished film-trailer sound design, dynamic but not overpowering.”
+
+2) TRANSFORMATION WHOOSH (generate several variants, 4–7 seconds each):
+“Slow, powerful futuristic energy whoosh with a rising airy sweep, deep controlled sub-bass, and delicate metallic resonance, as a miniature city begins folding into a geometric crystal. Cinematic, clean, no speech.”
+
+3) CRYSTAL LOCK IMPACT (3–5 seconds):
+“Monumental but elegant crystalline structure locking into its final form: deep cinematic impact, layered glass harmonics, short sub-bass bloom, and a shimmering high-frequency tail. One main impact, no voices.”
+
+4) CITY / SPACE AMBIENCE (20–30 seconds, loopable):
+“Subtle futuristic city ambience in a vast night-time sci-fi environment, distant electrical hum, soft wind-like space texture, tiny faraway signals, calm and spacious, no voices, no strong rhythmic elements, seamless loop.”
+
+5) CRYSTAL SHIMMER (4–8 seconds):
+“Delicate high-end glass and crystal resonances shimmering around a glowing geometric object, slowly evolving tones, soft and premium, no melody, no voices.”
+
+MIXING RULES
+• Music is the continuous foundation; effects are accents, not a wall of noise.
+• Keep effects quieter than the music except the single crystal-lock impact.
+• Place the major impact at exactly 01:24 (84 seconds), when the fold reaches its completed state.
+• If the generated music does not naturally hit that moment, move the music clip or the impact in the editor; do not distort the animation timing just to fit a random beat.
+• Export the final video with audio from the editor. The HTML animation itself remains the visual source and can be screen-recorded silently.
+
+NOTE
+ElevenLabs sound-effects generation supports clips up to 30 seconds; create separate short effects and position them on the timeline. The music bed should be generated through Eleven Music / ElevenCreative Studio, not by stretching a short SFX clip.

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Experiment 002 — The Two-Minute Cinematic World</title>
+  <title>Roblox What If: All Rubber Vanished for 10 Seconds</title>
   <style>
     * {
       margin: 0;
@@ -15,32 +15,201 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #020308;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      -webkit-tap-highlight-color: transparent;
+      background: #090d16;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #f8fafc;
       user-select: none;
     }
 
-    /* 9:16 vertical stage centered on landscape screens, full-bleed on tall phones */
-    #stage {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #03050d;
-      box-shadow: 0 0 80px rgba(15, 35, 80, 0.45);
+    body {
+      display: flex;
+      flex-direction: column;
     }
 
-    canvas {
+    /* 100% Unobstructed 3D Video Viewport */
+    #viewport {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      background: #8fd3ff;
+    }
+
+    #viewport canvas {
       display: block;
       width: 100%;
       height: 100%;
     }
+
+    /* Dedicated Cinema Fact & Controls Strip BELOW the video */
+    #cinema-bar {
+      flex-shrink: 0;
+      background: #0c1220;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 10px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    .info-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .meta-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chapter-badge {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .status-badge {
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .status-badge.vanished {
+      background: #dc2626;
+      border-color: #fca5a5;
+      color: #ffffff;
+      animation: pulseBadge 0.4s infinite alternate;
+    }
+
+    .status-badge.aftermath {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+    }
+
+    @keyframes pulseBadge {
+      from { transform: scale(1); }
+      to { transform: scale(1.04); }
+    }
+
+    .fact-line {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border-left: 4px solid #38bdf8;
+      padding: 7px 12px;
+      border-radius: 6px;
+      min-height: 36px;
+    }
+
+    .fact-line.alert { border-left-color: #ef4444; background: rgba(239, 68, 68, 0.10); }
+    .fact-line.warn  { border-left-color: #f59e0b; background: rgba(245, 158, 11, 0.08); }
+
+    .fact-kicker {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: #38bdf8;
+    }
+
+    .fact-line.alert .fact-kicker { color: #f87171; }
+    .fact-line.warn  .fact-kicker { color: #fbbf24; }
+
+    .fact-text {
+      font-size: 14px;
+      line-height: 1.35;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .timeline-track {
+      position: relative;
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .timeline-vanish-zone {
+      position: absolute;
+      left: 16.66%;
+      width: 8.33%;
+      top: 0;
+      bottom: 0;
+      background: rgba(239, 68, 68, 0.55);
+      pointer-events: none;
+    }
+
+    .timeline-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .controls-left, .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: rgba(255, 255, 255, 0.09);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    button:hover { background: rgba(255, 255, 255, 0.18); }
+    button.active { background: #0284c7; border-color: #38bdf8; }
+    button.audio-warn { background: #b45309; border-color: #fbbf24; }
+
+    .timecode {
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
   </style>
 
-  <!-- Three.js ESM Import Map via jsDelivr -->
   <script type="importmap">
     {
       "imports": {
@@ -51,1370 +220,1532 @@
   </script>
 </head>
 <body>
-  <div id="stage"></div>
+  <!-- Pure Unobstructed 3D Video Canvas -->
+  <div id="viewport"></div>
+
+  <!-- Sleek Cinema Info & Controls Strip Outside the Video -->
+  <div id="cinema-bar">
+    <div class="info-row">
+      <div class="meta-badges">
+        <span class="chapter-badge" id="chapterTitle">CH 1 • A Normal Day in Bloxburg</span>
+        <span class="status-badge" id="statusPill">RUBBER: ACTIVE</span>
+      </div>
+      <div class="controls-right">
+        <span class="timecode" id="timecode">00:00 / 02:00</span>
+      </div>
+    </div>
+
+    <div class="fact-line" id="captionCard">
+      <span class="fact-kicker" id="factKicker">SCENARIO</span>
+      <span class="fact-text" id="factText">What if every scrap of rubber on Earth vanished for just 10 seconds?</span>
+    </div>
+
+    <div class="timeline-track" id="timelineTrack" title="Click or drag to scrub">
+      <div class="timeline-vanish-zone" title="10-Second Vanish Window"></div>
+      <div class="timeline-fill" id="timelineFill"></div>
+    </div>
+
+    <div class="controls-row">
+      <div class="controls-left">
+        <button id="playPauseBtn">Pause</button>
+        <button id="restartBtn">Restart</button>
+        <button id="jumpVanishBtn">Jump to 10s Vanish</button>
+      </div>
+      <div class="controls-right">
+        <button id="camModeBtn">Cam: Auto Director</button>
+        <button id="sfxBtn" class="active">Sound: ON (Tap to Unlock)</button>
+      </div>
+    </div>
+  </div>
 
   <script type="module">
     import * as THREE from 'three';
-    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
     // =========================================================================
-    // 1. CONFIGURATION & TIMING CONSTANTS (120-SECOND CINEMATIC LOOP)
+    // 1. TIMELINE & CASE-STUDY SCRIPT (120 SECONDS)
     // =========================================================================
-    const LOOP_DURATION = 120.0; // Total cinematic duration in seconds
-    const SECTORS = 8;          // 8-fold radial symmetry for platform & crystal fold
-    const PLATFORM_INNER_R = 1.38;
-    const PLATFORM_OUTER_R = 6.25;
-    const CORE_CENTER_Y = 2.35; // Center height of the folded geometric structure
+    const VIDEO_DURATION = 120.0;
+    const VANISH_START = 20.0;
+    const VANISH_END = 30.0;
 
-    const stage = document.getElementById('stage');
+    const CHAPTERS = [
+      { start: 0,   end: 20,  title: 'CH 1 • A Normal Day in Bloxburg' },
+      { start: 20,  end: 30,  title: 'CH 2 • 10 SECONDS WITHOUT RUBBER' },
+      { start: 30,  end: 52,  title: 'CH 3 • Case Study: Tires & Friction' },
+      { start: 52,  end: 72,  title: 'CH 4 • Case Study: Aviation & Natural Latex' },
+      { start: 72,  end: 92,  title: 'CH 5 • Case Study: Seals & Power Grid' },
+      { start: 92,  end: 110, title: 'CH 6 • Aftermath & Global Supply Chain' },
+      { start: 110, end: 120, title: 'CH 7 • Conclusion: Respect the Elastomer' }
+    ];
+
+    const FACTS = [
+      { t: 0,   tone: 'info',  kicker: 'SCENARIO', text: 'What if every gram of rubber on Earth—natural and synthetic—vanished for just 10 seconds?' },
+      { t: 6,   tone: 'info',  kicker: 'FACT #1 • GLOBAL SCALE', text: 'Humanity consumes ~31 million metric tons of rubber every year—split roughly 50/50 between natural Hevea tree latex and synthetic petro-rubber.' },
+      { t: 13,  tone: 'info',  kicker: 'FACT #2 • DEPENDENCY', text: 'Over 40,000 products rely on rubber’s stretch, grip, and seal. Watch Bloxburg carefully as we delete ALL rubber at 0:20...' },
+
+      { t: 20,  tone: 'alert', kicker: 'SEC 1–3 • TRACTION GONE', text: 'ALL RUBBER VANISHED! Vehicles drop straight onto bare alloy rims, showering sparks across the asphalt!' },
+      { t: 23.2,tone: 'alert', kicker: 'SEC 4–6 • EVERYDAY CHAOS', text: 'Basketballs evaporate mid-dribble and rubber sneaker soles disappear—sending joggers tumbling sideways!' },
+      { t: 26.2,tone: 'alert', kicker: 'SEC 7–10 • SEALS & POWER FAIL', text: 'Pipe O-rings and high-voltage cable jackets vanish—blasting water jets and sparking transformer arcs!' },
+
+      { t: 30,  tone: 'warn',  kicker: 'RUBBER RETURNS — DAMAGE STAYS', text: 'At 10.0s rubber pops back, yet crashes, burst pipes, and derailed wheels cannot undo themselves.' },
+      { t: 36,  tone: 'info',  kicker: 'CASE STUDY 1 • ~65% TIRES', text: 'Roughly 65% of global rubber output—and 73% of natural rubber—builds ~1.6 billion tires every year.' },
+      { t: 43,  tone: 'info',  kicker: 'FRICTION • μ = 0.75 → 0.15', text: 'Rubber grips asphalt at ~0.75 friction. Bare steel rims plunge to ~0.15—multiplying stopping distance by 5x!' },
+      { t: 48,  tone: 'info',  kicker: 'BRAKE HOSES VANISH TOO', text: 'Even if drivers slam the brakes, braided EPDM rubber brake lines vanished—killing hydraulic pressure instantly.' },
+
+      { t: 52,  tone: 'info',  kicker: 'CASE STUDY 2 • AVIATION LATEX', text: 'Why must jetliner tires use NATURAL tree rubber? Synthetic petro-rubber alone tears under 250 km/h touchdown shock.' },
+      { t: 59,  tone: 'info',  kicker: 'STRAIN CRYSTALLIZATION', text: 'When stretched at impact, natural polyisoprene molecules align into tiny crystals—instantly stiffening to resist tearing.' },
+      { t: 66,  tone: 'warn',  kicker: '150-TON METAL IMPACT', text: 'Without rubber tires during landing, bare wheel hubs gouge runways and collapse landing gear struts.' },
+
+      { t: 72,  tone: 'info',  kicker: 'CASE STUDY 3 • O-RING SEALS', text: 'Tiny elastomeric O-rings hold back 100+ PSI inside water mains, engines, and power plant turbines.' },
+      { t: 79,  tone: 'warn',  kicker: 'HOSPITAL CRITICALITY', text: 'Outside BloxHospital, nitrile gloves, IV stoppers, and ventilator seals vanish—breaking sterile barriers.' },
+      { t: 85,  tone: 'warn',  kicker: 'GRID BLACKOUTS', text: 'EPDM and silicone rubber insulate substation lines. Ten bare seconds trips grid breakers and triggers blackouts.' },
+
+      { t: 92,  tone: 'warn',  kicker: 'CASE STUDY 4 • AFTERSHOCK', text: 'Returning rubber won’t re-mount rolled-off tires or restore tripped substations—recovery takes days.' },
+      { t: 99,  tone: 'info',  kicker: 'GLOBAL SUPPLY BELT', text: '~85% of natural rubber is tapped by tropical smallholders—led by Thailand (32%), Indonesia (15%), and Ivory Coast (11%).' },
+      { t: 105, tone: 'info',  kicker: 'SEISMIC ISOLATION', text: 'Even bridges and skyscrapers rest on laminated rubber bearings to safely absorb earthquakes and vibration.' },
+
+      { t: 110, tone: 'info',  kicker: 'CONCLUSION', text: '10 seconds without one stretchy polymer = gridlock, burst pipes, and blackouts. Respect the elastomer!' },
+      { t: 115, tone: 'info',  kicker: 'LOOPING', text: 'Modern civilization rolls, seals, and insulates on rubber. Switch to Free Orbit anytime to explore the 3D town!' }
+    ];
 
     // =========================================================================
-    // 2. RENDERER, SCENE, CAMERA & POST-PROCESSING SETUP
+    // 2. PROCEDURAL WEB AUDIO FOLEY & SOUND EFFECTS ENGINE
     // =========================================================================
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      powerPreference: 'high-performance',
-      alpha: false
+    const sfxBtn = document.getElementById('sfxBtn');
+    let sfxWanted = true;
+    let audioReady = false;
+    let audioCtx = null;
+    let masterGain = null;
+
+    // Continuous sound nodes modulated per frame
+    let trafficGain, skidGain, waterGain, arcGain, jetGain;
+    let arcOsc;
+
+    // Track discrete cues so scrubbing/looping never double-fires
+    let lastBeepSec = -1;
+    let lastBounceIdx = -1;
+    let lastChapterIdx = 0;
+    let lastVanishState = false;
+
+    function createNoiseBuffer(ctx, seconds = 2) {
+      const len = Math.floor(ctx.sampleRate * seconds);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      return buf;
+    }
+
+    function initAudioEngine() {
+      if (audioReady) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        updateSfxButtonLabel();
+        return;
+      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+
+      audioCtx = new AC();
+      const comp = audioCtx.createDynamicsCompressor();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = sfxWanted ? 0.55 : 0.0;
+      masterGain.connect(comp);
+      comp.connect(audioCtx.destination);
+
+      const noiseBuf = createNoiseBuffer(audioCtx, 2.0);
+
+      // 1) Low street traffic hum
+      const trafficSrc = audioCtx.createBufferSource();
+      trafficSrc.buffer = noiseBuf;
+      trafficSrc.loop = true;
+      const trafficFilter = audioCtx.createBiquadFilter();
+      trafficFilter.type = 'lowpass';
+      trafficFilter.frequency.value = 140;
+      trafficGain = audioCtx.createGain();
+      trafficGain.gain.value = 0;
+      trafficSrc.connect(trafficFilter).connect(trafficGain).connect(masterGain);
+      trafficSrc.start();
+
+      // 2) Metallic rim-on-asphalt skid & spark screech
+      const skidSrc = audioCtx.createBufferSource();
+      skidSrc.buffer = noiseBuf;
+      skidSrc.loop = true;
+      const skidFilter = audioCtx.createBiquadFilter();
+      skidFilter.type = 'bandpass';
+      skidFilter.frequency.value = 2100;
+      skidFilter.Q.value = 2.8;
+      skidGain = audioCtx.createGain();
+      skidGain.gain.value = 0;
+      skidSrc.connect(skidFilter).connect(skidGain).connect(masterGain);
+      skidSrc.start();
+
+      // 3) Burst pipe high-pressure water spray
+      const waterSrc = audioCtx.createBufferSource();
+      waterSrc.buffer = noiseBuf;
+      waterSrc.loop = true;
+      const waterFilter = audioCtx.createBiquadFilter();
+      waterFilter.type = 'bandpass';
+      waterFilter.frequency.value = 1150;
+      waterFilter.Q.value = 0.8;
+      waterGain = audioCtx.createGain();
+      waterGain.gain.value = 0;
+      waterSrc.connect(waterFilter).connect(waterGain).connect(masterGain);
+      waterSrc.start();
+
+      // 4) High-voltage electric arc hum/buzz
+      arcOsc = audioCtx.createOscillator();
+      arcOsc.type = 'sawtooth';
+      arcOsc.frequency.value = 115;
+      const arcFilter = audioCtx.createBiquadFilter();
+      arcFilter.type = 'bandpass';
+      arcFilter.frequency.value = 680;
+      arcGain = audioCtx.createGain();
+      arcGain.gain.value = 0;
+      arcOsc.connect(arcFilter).connect(arcGain).connect(masterGain);
+      arcOsc.start();
+
+      // 5) Jetliner engine turbine rumble
+      const jetSrc = audioCtx.createBufferSource();
+      jetSrc.buffer = noiseBuf;
+      jetSrc.loop = true;
+      const jetFilter = audioCtx.createBiquadFilter();
+      jetFilter.type = 'lowpass';
+      jetFilter.frequency.value = 340;
+      jetGain = audioCtx.createGain();
+      jetGain.gain.value = 0;
+      jetSrc.connect(jetFilter).connect(jetGain).connect(masterGain);
+      jetSrc.start();
+
+      audioReady = true;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      updateSfxButtonLabel();
+    }
+
+    function updateSfxButtonLabel() {
+      if (!sfxWanted) {
+        sfxBtn.textContent = 'Sound: OFF';
+        sfxBtn.className = '';
+      } else if (!audioReady || (audioCtx && audioCtx.state === 'suspended')) {
+        sfxBtn.textContent = 'Sound: ON (Tap to Unlock)';
+        sfxBtn.className = 'audio-warn';
+      } else {
+        sfxBtn.textContent = 'Sound: ON';
+        sfxBtn.className = 'active';
+      }
+    }
+
+    // Attempt autoplay unlock + instant unlock on any user gesture
+    window.addEventListener('pointerdown', () => {
+      if (sfxWanted) initAudioEngine();
+    }, { once: false });
+
+    sfxBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sfxWanted = !sfxWanted;
+      if (sfxWanted) {
+        initAudioEngine();
+      } else if (masterGain) {
+        masterGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.04);
+      }
+      updateSfxButtonLabel();
     });
-    // Cap pixel ratio for crisp visuals + smooth 60fps on smartphones
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.6 : 2));
+
+    function playOneShot(freqStart, freqEnd, dur, type = 'sine', vol = 0.14) {
+      if (!audioReady || !sfxWanted || audioCtx.state !== 'running') return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freqStart, now);
+      if (freqEnd) osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + dur);
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      osc.connect(g).connect(masterGain);
+      osc.start(now);
+      osc.stop(now + dur);
+    }
+
+    function playNoiseBurst(dur, filterFreq, vol = 0.15) {
+      if (!audioReady || !sfxWanted || audioCtx.state !== 'running') return;
+      const now = audioCtx.currentTime;
+      const src = audioCtx.createBufferSource();
+      src.buffer = createNoiseBuffer(audioCtx, dur);
+      const flt = audioCtx.createBiquadFilter();
+      flt.type = 'bandpass';
+      flt.frequency.value = filterFreq;
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      src.connect(flt).connect(g).connect(masterGain);
+      src.start(now);
+    }
+
+    function updateContinuousAudio(t, playing) {
+      if (!audioReady || !audioCtx) return;
+      if (masterGain) {
+        masterGain.gain.setTargetAtTime(sfxWanted && playing ? 0.55 : 0.0, audioCtx.currentTime, 0.05);
+      }
+      if (!playing || !sfxWanted || audioCtx.state !== 'running') return;
+
+      const now = audioCtx.currentTime;
+      const isVanished = t >= VANISH_START && t < VANISH_END;
+      const isNormalTraffic = t < VANISH_START || t >= 110;
+
+      // Traffic hum
+      trafficGain.gain.setTargetAtTime(isNormalTraffic ? 0.08 : 0.0, now, 0.12);
+
+      // Metallic tire-rim skid during 10s vanish
+      const skidLevel = isVanished && t < 27.5 ? 0.16 : 0.0;
+      skidGain.gain.setTargetAtTime(skidLevel, now, 0.06);
+
+      // Water jet hiss during vanish + Ch 5 pipe cutaway
+      const waterLevel = isVanished ? 0.14 : (t >= 72 && t <= 92 ? 0.08 : 0.0);
+      waterGain.gain.setTargetAtTime(waterLevel, now, 0.1);
+
+      // Electric arc crackle
+      const arcActive = (isVanished && t > 21.5) || (t >= 78 && t <= 92);
+      if (arcActive) {
+        const flicker = Math.sin(t * 47) > 0.25 ? 0.09 : 0.02;
+        arcGain.gain.setTargetAtTime(flicker, now, 0.02);
+        arcOsc.frequency.setValueAtTime(95 + (Math.sin(t * 33) * 0.5 + 0.5) * 90, now);
+      } else {
+        arcGain.gain.setTargetAtTime(0.0, now, 0.06);
+      }
+
+      // Jetliner pass in Ch 4
+      const jetActive = t >= 52 && t <= 71;
+      const jetEnv = jetActive ? Math.sin(((t - 52) / 19) * Math.PI) * 0.22 : 0.0;
+      jetGain.gain.setTargetAtTime(jetEnv, now, 0.15);
+
+      // Discrete SFX triggers
+      // Basketball bounce thump
+      if (t < VANISH_START || t >= 110) {
+        const bIdx = Math.floor((t * 5.2) / Math.PI);
+        if (bIdx !== lastBounceIdx) {
+          lastBounceIdx = bIdx;
+          if (t > 6 && t < 15) {
+            playOneShot(145, 55, 0.11, 'sine', 0.16);
+          }
+        }
+      }
+
+      // Vanish transition & Return snap
+      if (isVanished && !lastVanishState) {
+        playOneShot(460, 48, 0.65, 'sawtooth', 0.22); // Dramatic power-down
+        playNoiseBurst(0.35, 1600, 0.25);            // Rim drop slam
+      } else if (!isVanished && lastVanishState && t >= VANISH_END && t < VANISH_END + 1.0) {
+        playOneShot(220, 680, 0.42, 'triangle', 0.18); // Pop back chime
+      }
+      lastVanishState = isVanished;
+
+      // Countdown clock ticks during 10s vanish
+      if (isVanished) {
+        const secInt = Math.floor(VANISH_END - t);
+        if (secInt !== lastBeepSec) {
+          lastBeepSec = secInt;
+          playOneShot(secInt < 3 ? 980 : 660, secInt < 3 ? 880 : 600, 0.07, 'square', 0.07);
+        }
+      }
+
+      // Subtle documentary swoosh on chapter changes
+      const chIdx = CHAPTERS.findIndex((c) => t >= c.start && t < c.end);
+      if (chIdx !== -1 && chIdx !== lastChapterIdx) {
+        lastChapterIdx = chIdx;
+        if (chIdx !== 1) playNoiseBurst(0.28, 520, 0.07);
+      }
+    }
+
+    // =========================================================================
+    // 3. THREE.JS RENDERER, VIEWPORT SIZING & LIGHTING
+    // =========================================================================
+    const viewport = document.getElementById('viewport');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
-    stage.appendChild(renderer.domElement);
+    renderer.toneMappingExposure = 1.08;
+    viewport.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x040816, 0.011);
+    scene.background = new THREE.Color(0x8fd3ff);
+    scene.fog = new THREE.Fog(0xb9e3ff, 34, 82);
 
-    // 50 deg vertical FOV gives ideal 9:16 framing for both wide city & close crystal
-    const camera = new THREE.PerspectiveCamera(50, 9 / 16, 0.25, 160);
+    const camera = new THREE.PerspectiveCamera(46, 16 / 9, 0.2, 160);
+    const orbit = new OrbitControls(camera, renderer.domElement);
+    orbit.enableDamping = true;
+    orbit.enabled = false;
+    orbit.maxPolarAngle = Math.PI * 0.48;
 
-    // Post-processing pipeline: Render -> Soft Selective Bloom -> ToneMapped Output
-    const composer = new EffectComposer(renderer);
-    const renderPass = new RenderPass(scene, camera);
-    composer.addPass(renderPass);
-
-    const bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(360, 640),
-      0.56, // Bloom strength
-      0.48, // Bloom radius
-      0.74  // Threshold so only emissive lights & specular highlights glow
-    );
-    composer.addPass(bloomPass);
-
-    const outputPass = new OutputPass();
-    composer.addPass(outputPass);
-
-    // Responsive 9:16 sizing handler
-    function updateLayoutAndSize() {
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      const screenAspect = vw / vh;
-
-      let targetW, targetH;
-      if (screenAspect <= 0.64) {
-        // Tall portrait device (smartphones): fill edge-to-edge cleanly
-        targetW = vw;
-        targetH = vh;
-      } else {
-        // Landscape/desktop: lock stage to crisp 9:16 vertical composition
-        targetH = vh;
-        targetW = Math.floor(vh * (9 / 16));
-        if (targetW > vw) {
-          targetW = vw;
-          targetH = Math.floor(vw * (16 / 9));
-        }
-      }
-
-      stage.style.width = `${targetW}px`;
-      stage.style.height = `${targetH}px`;
-
-      camera.aspect = targetW / targetH;
+    function resizeViewport() {
+      const w = Math.max(1, viewport.clientWidth);
+      const h = Math.max(1, viewport.clientHeight);
+      camera.aspect = w / h;
       camera.updateProjectionMatrix();
-
-      renderer.setSize(targetW, targetH, false);
-      composer.setSize(targetW, targetH);
-      bloomPass.resolution.set(
-        Math.max(1, Math.floor(targetW * 0.5)),
-        Math.max(1, Math.floor(targetH * 0.5))
-      );
+      renderer.setSize(w, h);
     }
-    window.addEventListener('resize', updateLayoutAndSize);
-    updateLayoutAndSize();
+    new ResizeObserver(resizeViewport).observe(viewport);
+    resizeViewport();
+
+    // Daylight
+    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x3f6212, 0.85));
+    const sunLight = new THREE.DirectionalLight(0xfffbeb, 2.25);
+    sunLight.position.set(18, 28, 16);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.camera.left = -26;
+    sunLight.shadow.camera.right = 26;
+    sunLight.shadow.camera.top = 24;
+    sunLight.shadow.camera.bottom = -24;
+    sunLight.shadow.camera.near = 2;
+    sunLight.shadow.camera.far = 75;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
 
     // =========================================================================
-    // 3. CINEMATIC LIGHTING
+    // 4. PROCEDURAL TEXTURES & EXPRESSIVE ROBLOX FACES
     // =========================================================================
-    const hemiLight = new THREE.HemisphereLight(0x8bb8ff, 0x160f29, 0.85);
-    scene.add(hemiLight);
-
-    // Warm golden key light casting crisp miniature architectural shadows
-    const keyLight = new THREE.DirectionalLight(0xffe4c4, 2.5);
-    keyLight.position.set(12, 21, 13);
-    keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(isMobile ? 1024 : 1536, isMobile ? 1024 : 1536);
-    keyLight.shadow.camera.near = 4;
-    keyLight.shadow.camera.far = 48;
-    const d = 9.5;
-    keyLight.shadow.camera.left = -d;
-    keyLight.shadow.camera.right = d;
-    keyLight.shadow.camera.top = d;
-    keyLight.shadow.camera.bottom = -d;
-    keyLight.shadow.bias = -0.0004;
-    keyLight.shadow.normalBias = 0.02;
-    scene.add(keyLight);
-
-    // Cool cyan rim light for dramatic silhouette separation
-    const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.9);
-    rimLight.position.set(-14, 9, -13);
-    scene.add(rimLight);
-
-    // Dynamic core point light inside the city / folded geometric jewel
-    const coreLight = new THREE.PointLight(0x38bdf8, 2.5, 18, 1.5);
-    coreLight.position.set(0, CORE_CENTER_Y, 0);
-    scene.add(coreLight);
-
-    // Warm anti-gravity thruster bounce light underneath the platform
-    const underLight = new THREE.PointLight(0xf59e0b, 2.2, 14, 1.7);
-    underLight.position.set(0, -1.6, 0);
-    scene.add(underLight);
-
-    // =========================================================================
-    // 4. PROCEDURAL TEXTURES (ZERO EXTERNAL ASSETS REQUIRED)
-    // =========================================================================
-    const maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-
-    // Deterministic pseudo-random helper so city always builds cleanly
-    let seed = 1337;
-    function rand() {
-      seed = (seed * 16807) % 2147483647;
-      return (seed - 1) / 2147483646;
-    }
-
-    function createFacadeMaps(primaryHex, secondaryHex, density = 0.52) {
-      const w = 256, h = 512;
-      const colorCanvas = document.createElement('canvas');
-      colorCanvas.width = w; colorCanvas.height = h;
-      const cCtx = colorCanvas.getContext('2d');
-
-      const emitCanvas = document.createElement('canvas');
-      emitCanvas.width = w; emitCanvas.height = h;
-      const eCtx = emitCanvas.getContext('2d');
-
-      // Dark architectural metal/glass base
-      cCtx.fillStyle = '#12192b';
-      cCtx.fillRect(0, 0, w, h);
-      eCtx.fillStyle = '#000000';
-      eCtx.fillRect(0, 0, w, h);
-
-      const cols = 8;
-      const rows = 24;
-      const padX = 5;
-      const padY = 4;
-      const cellW = w / cols;
-      const cellH = h / rows;
-
-      for (let r = 0; r < rows; r++) {
-        // Mechanical floor dark bands every 8 stories
-        const isMechBand = (r % 8 === 0);
-        for (let c = 0; c < cols; c++) {
-          const x = c * cellW + padX;
-          const y = r * cellH + padY;
-          const ww = cellW - padX * 2;
-          const wh = cellH - padY * 2;
-
-          if (isMechBand) {
-            cCtx.fillStyle = '#0c111e';
-            cCtx.fillRect(x, y, ww, wh);
-            if (c % 2 === 0) {
-              eCtx.fillStyle = primaryHex;
-              eCtx.globalAlpha = 0.25;
-              eCtx.fillRect(x, y + wh * 0.35, ww, wh * 0.3);
-              eCtx.globalAlpha = 1.0;
-            }
-            continue;
-          }
-
-          const roll = rand();
-          if (roll < density) {
-            const isSecondary = rand() < 0.35;
-            const winColor = isSecondary ? secondaryHex : primaryHex;
-            const brightness = 0.55 + rand() * 0.45;
-            cCtx.fillStyle = winColor;
-            cCtx.fillRect(x, y, ww, wh);
-
-            eCtx.fillStyle = winColor;
-            eCtx.globalAlpha = brightness;
-            eCtx.fillRect(x, y, ww, wh);
-            eCtx.globalAlpha = 1.0;
-          } else {
-            // Reflective dark glass pane
-            cCtx.fillStyle = '#1b2640';
-            cCtx.fillRect(x, y, ww, wh);
-          }
-        }
-      }
-
-      // Vertical architectural mullions
-      cCtx.fillStyle = '#0b101c';
-      for (let c = 0; c <= cols; c++) {
-        cCtx.fillRect(c * cellW - 1.5, 0, 3, h);
-      }
-
-      const map = new THREE.CanvasTexture(colorCanvas);
-      map.colorSpace = THREE.SRGBColorSpace;
-      map.anisotropy = maxAniso;
-      map.wrapS = map.wrapT = THREE.RepeatWrapping;
-
-      const emissiveMap = new THREE.CanvasTexture(emitCanvas);
-      emissiveMap.colorSpace = THREE.SRGBColorSpace;
-      emissiveMap.anisotropy = maxAniso;
-      emissiveMap.wrapS = emissiveMap.wrapT = THREE.RepeatWrapping;
-
-      return { map, emissiveMap };
-    }
-
-    function createRoadTextures() {
-      const w = 128, h = 512;
-      const cCanvas = document.createElement('canvas');
-      cCanvas.width = w; cCanvas.height = h;
-      const cCtx = cCanvas.getContext('2d');
-
-      const eCanvas = document.createElement('canvas');
-      eCanvas.width = w; eCanvas.height = h;
-      const eCtx = eCanvas.getContext('2d');
-
-      // Deep basalt road surface
-      cCtx.fillStyle = '#0e1320';
-      cCtx.fillRect(0, 0, w, h);
-      eCtx.fillStyle = '#000000';
-      eCtx.fillRect(0, 0, w, h);
-
-      // Glowing cyan outer rail lines
-      cCtx.fillStyle = '#38bdf8';
-      cCtx.fillRect(4, 0, 5, h);
-      cCtx.fillRect(w - 9, 0, 5, h);
-      eCtx.fillStyle = '#38bdf8';
-      eCtx.fillRect(4, 0, 5, h);
-      eCtx.fillRect(w - 9, 0, 5, h);
-
-      // Warm gold dashed center energy conduit
-      for (let y = 0; y < h; y += 48) {
-        cCtx.fillStyle = '#fbbf24';
-        cCtx.fillRect(w * 0.5 - 3, y + 6, 6, 26);
-        eCtx.fillStyle = '#fbbf24';
-        eCtx.fillRect(w * 0.5 - 3, y + 6, 6, 26);
-      }
-
-      const map = new THREE.CanvasTexture(cCanvas);
-      map.colorSpace = THREE.SRGBColorSpace;
-      map.wrapS = map.wrapT = THREE.RepeatWrapping;
-      map.anisotropy = maxAniso;
-
-      const emissiveMap = new THREE.CanvasTexture(eCanvas);
-      emissiveMap.colorSpace = THREE.SRGBColorSpace;
-      emissiveMap.wrapS = emissiveMap.wrapT = THREE.RepeatWrapping;
-      emissiveMap.anisotropy = maxAniso;
-
-      return { map, emissiveMap };
-    }
-
-    function createRadialGlowTexture(innerColor, midColor) {
+    function createStudTexture(baseColorHex, studShadowHex, repeatX, repeatY) {
       const s = 128;
-      const canvas = document.createElement('canvas');
-      canvas.width = s; canvas.height = s;
-      const ctx = canvas.getContext('2d');
-      const grad = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
-      grad.addColorStop(0, innerColor);
-      grad.addColorStop(0.35, midColor);
-      grad.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = grad;
+      const c = document.createElement('canvas');
+      c.width = s; c.height = s;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = baseColorHex;
       ctx.fillRect(0, 0, s, s);
-      const tex = new THREE.CanvasTexture(canvas);
+
+      const drawStud = (cx, cy) => {
+        ctx.fillStyle = studShadowHex;
+        ctx.beginPath(); ctx.arc(cx + 2, cy + 3, 21, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = baseColorHex;
+        ctx.beginPath(); ctx.arc(cx, cy, 20, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(cx, cy, 18, Math.PI * 0.9, Math.PI * 1.7); ctx.stroke();
+      };
+      drawStud(32, 32); drawStud(96, 32); drawStud(32, 96); drawStud(96, 96);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(repeatX, repeatY);
+      return tex;
+    }
+
+    function createRobloxFaceTexture(mood, skinHex = '#facc15') {
+      const s = 256;
+      const c = document.createElement('canvas');
+      c.width = s; c.height = s;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = skinHex;
+      ctx.fillRect(0, 0, s, s);
+
+      ctx.strokeStyle = '#111827';
+      ctx.fillStyle = '#111827';
+      ctx.lineCap = 'round';
+
+      if (mood === 'happy') {
+        // Rosy cheeks + cheerful eyebrows + smile
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.25)';
+        ctx.beginPath(); ctx.ellipse(72, 134, 15, 8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(184, 134, 15, 8, 0, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#111827';
+        ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(82, 82); ctx.quadraticCurveTo(96, 74, 110, 82); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(146, 82); ctx.quadraticCurveTo(160, 74, 174, 82); ctx.stroke();
+
+        ctx.beginPath(); ctx.ellipse(96, 106, 10, 14, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(160, 106, 10, 14, 0, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(93, 101, 3.5, 0, Math.PI * 2); ctx.arc(157, 101, 3.5, 0, Math.PI * 2); ctx.fill();
+
+        ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.arc(128, 132, 30, 0.18 * Math.PI, 0.82 * Math.PI); ctx.stroke();
+      } else if (mood === 'focused') {
+        // Determined athletic brow + grin
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(82, 78); ctx.lineTo(112, 88); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(174, 78); ctx.lineTo(144, 88); ctx.stroke();
+
+        ctx.beginPath(); ctx.ellipse(96, 108, 10, 13, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(160, 108, 10, 13, 0, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(94, 103, 3.5, 0, Math.PI * 2); ctx.arc(158, 103, 3.5, 0, Math.PI * 2); ctx.fill();
+
+        ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.moveTo(106, 148); ctx.quadraticCurveTo(128, 160, 152, 146); ctx.stroke();
+      } else if (mood === 'shock') {
+        // Raised brows + wide eyes + open screaming mouth + comic sweat drop!
+        ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(78, 74); ctx.quadraticCurveTo(96, 62, 114, 74); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(142, 74); ctx.quadraticCurveTo(160, 62, 178, 74); ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(96, 106, 18, 0, Math.PI * 2); ctx.arc(160, 106, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#111827';
+        ctx.beginPath(); ctx.arc(96, 108, 6.5, 0, Math.PI * 2); ctx.arc(160, 108, 6.5, 0, Math.PI * 2); ctx.fill();
+
+        // Wide open mouth with tongue
+        ctx.fillStyle = '#7f1d1d';
+        ctx.beginPath(); ctx.ellipse(128, 162, 19, 24, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#f87171';
+        ctx.beginPath(); ctx.ellipse(128, 176, 11, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Sweat droplet on temple
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.moveTo(205, 72); ctx.quadraticCurveTo(216, 92, 205, 98);
+        ctx.quadraticCurveTo(194, 92, 205, 72); ctx.fill();
+      } else if (mood === 'panic') {
+        // Yelling >_< eyes + jagged panic shout
+        ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.moveTo(80, 92); ctx.lineTo(108, 106); ctx.lineTo(80, 120); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(176, 92); ctx.lineTo(148, 106); ctx.lineTo(176, 120); ctx.stroke();
+
+        ctx.fillStyle = '#7f1d1d';
+        ctx.beginPath(); ctx.ellipse(128, 162, 24, 22, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(114, 143, 28, 7);
+      } else {
+        // Dizzy X_X eyes + wavy woozy mouth
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(84, 96); ctx.lineTo(108, 118); ctx.moveTo(108, 96); ctx.lineTo(84, 118);
+        ctx.moveTo(148, 96); ctx.lineTo(172, 118); ctx.moveTo(172, 96); ctx.lineTo(148, 118);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(98, 158);
+        ctx.quadraticCurveTo(113, 144, 128, 158);
+        ctx.quadraticCurveTo(143, 172, 158, 158);
+        ctx.stroke();
+      }
+
+      const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
     }
 
-    // Shared materials library
-    const facadeA = createFacadeMaps('#38bdf8', '#fde68a', 0.54);
-    const facadeB = createFacadeMaps('#fbbf24', '#7dd3fc', 0.50);
-    const facadeC = createFacadeMaps('#f472b6', '#38bdf8', 0.48);
-    const roadTex = createRoadTextures();
-    const glowTexCyan = createRadialGlowTexture('rgba(125,211,252,1)', 'rgba(56,189,248,0.28)');
-    const glowTexGold = createRadialGlowTexture('rgba(253,230,138,1)', 'rgba(245,158,11,0.28)');
+    function createEarthTexture() {
+      const w = 512, h = 256;
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#1d4ed8';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.14)';
+      ctx.fillRect(0, h * 0.36, w, h * 0.28);
 
-    const matDeck = new THREE.MeshStandardMaterial({
-      color: 0x161f33,
-      roughness: 0.42,
-      metalness: 0.65
-    });
-
-    const matGoldTrim = new THREE.MeshStandardMaterial({
-      color: 0xe6b97a,
-      roughness: 0.25,
-      metalness: 0.88,
-      emissive: 0x452708,
-      emissiveIntensity: 0.35
-    });
-
-    const matObsidian = new THREE.MeshStandardMaterial({
-      color: 0x111726,
-      roughness: 0.35,
-      metalness: 0.72
-    });
-
-    const matCyanGlow = new THREE.MeshStandardMaterial({
-      color: 0x7dd3fc,
-      emissive: 0x38bdf8,
-      emissiveIntensity: 2.2,
-      roughness: 0.2
-    });
-
-    const matGoldGlow = new THREE.MeshStandardMaterial({
-      color: 0xfde68a,
-      emissive: 0xf59e0b,
-      emissiveIntensity: 2.1,
-      roughness: 0.2
-    });
-
-    const facadeMaterials = [
-      new THREE.MeshStandardMaterial({
-        map: facadeA.map,
-        emissiveMap: facadeA.emissiveMap,
-        emissive: 0xffffff,
-        emissiveIntensity: 1.45,
-        roughness: 0.28,
-        metalness: 0.72
-      }),
-      new THREE.MeshStandardMaterial({
-        map: facadeB.map,
-        emissiveMap: facadeB.emissiveMap,
-        emissive: 0xffffff,
-        emissiveIntensity: 1.45,
-        roughness: 0.30,
-        metalness: 0.70
-      }),
-      new THREE.MeshStandardMaterial({
-        map: facadeC.map,
-        emissiveMap: facadeC.emissiveMap,
-        emissive: 0xffffff,
-        emissiveIntensity: 1.35,
-        roughness: 0.26,
-        metalness: 0.75
-      })
-    ];
-
-    const matRoad = new THREE.MeshStandardMaterial({
-      map: roadTex.map,
-      emissiveMap: roadTex.emissiveMap,
-      emissive: 0xffffff,
-      emissiveIntensity: 1.5,
-      roughness: 0.48,
-      metalness: 0.4,
-      side: THREE.DoubleSide
-    });
-
-    const matTreeTrunk = new THREE.MeshStandardMaterial({
-      color: 0x3b2f2f,
-      roughness: 0.85,
-      metalness: 0.1
-    });
-
-    const matTreeFoliage = new THREE.MeshStandardMaterial({
-      color: 0x10b981,
-      emissive: 0x059669,
-      emissiveIntensity: 0.45,
-      roughness: 0.45,
-      metalness: 0.15,
-      flatShading: true
-    });
-
-    // =========================================================================
-    // 5. SPACE ENVIRONMENT: GRADIENT DOME, STARS & FLOATING PARTICLES
-    // =========================================================================
-    // Cosmic backdrop dome with custom vertical nebula gradient shader
-    const skyGeo = new THREE.SphereGeometry(95, 32, 24);
-    const skyMat = new THREE.ShaderMaterial({
-      side: THREE.BackSide,
-      depthWrite: false,
-      uniforms: {
-        uTime: { value: 0 }
-      },
-      vertexShader: `
-        varying vec3 vWorldPos;
-        void main() {
-          vec4 wp = modelMatrix * vec4(position, 1.0);
-          vWorldPos = wp.xyz;
-          gl_Position = projectionMatrix * viewMatrix * wp;
-        }
-      `,
-      fragmentShader: `
-        varying vec3 vWorldPos;
-        uniform float uTime;
-        void main() {
-          vec3 dir = normalize(vWorldPos);
-          float h = dir.y * 0.5 + 0.5;
-          vec3 deepVoid = vec3(0.012, 0.018, 0.045);
-          vec3 horizonGlow = vec3(0.045, 0.078, 0.185);
-          vec3 violetTint = vec3(0.075, 0.035, 0.140);
-
-          float band = exp(-pow((h - 0.46) * 3.6, 2.0));
-          float swirl = sin(dir.x * 3.0 + dir.z * 2.5 + uTime * 0.418879) * 0.5 + 0.5;
-          vec3 col = mix(deepVoid, horizonGlow, band * 0.78);
-          col = mix(col, violetTint, band * swirl * 0.35);
-          gl_FragColor = vec4(col, 1.0);
-        }
-      `
-    });
-    scene.add(new THREE.Mesh(skyGeo, skyMat));
-
-    // Distant multi-colored starfield
-    const STAR_COUNT = isMobile ? 900 : 1400;
-    const starPositions = new Float32Array(STAR_COUNT * 3);
-    const starColors = new Float32Array(STAR_COUNT * 3);
-    const starPalette = [
-      new THREE.Color(0xffffff),
-      new THREE.Color(0x93c5fd),
-      new THREE.Color(0xfde68a),
-      new THREE.Color(0xc4b5fd)
-    ];
-
-    for (let i = 0; i < STAR_COUNT; i++) {
-      const r = 34 + rand() * 52;
-      const theta = rand() * Math.PI * 2;
-      const phi = Math.acos(2 * rand() - 1);
-      starPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-      starPositions[i * 3 + 1] = r * Math.cos(phi);
-      starPositions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
-
-      const col = starPalette[Math.floor(rand() * starPalette.length)];
-      const dim = 0.55 + rand() * 0.45;
-      starColors[i * 3] = col.r * dim;
-      starColors[i * 3 + 1] = col.g * dim;
-      starColors[i * 3 + 2] = col.b * dim;
-    }
-    const starGeo = new THREE.BufferGeometry();
-    starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
-    starGeo.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
-    const starMat = new THREE.PointsMaterial({
-      size: 0.24,
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.88,
-      depthWrite: false
-    });
-    const starField = new THREE.Points(starGeo, starMat);
-    scene.add(starField);
-
-    // Closer floating luminous bokeh dust motes orbiting the city
-    const DUST_COUNT = isMobile ? 120 : 180;
-    const dustPositions = new Float32Array(DUST_COUNT * 3);
-    const dustData = [];
-    for (let i = 0; i < DUST_COUNT; i++) {
-      const radius = 5.5 + rand() * 10.5;
-      const angle = rand() * Math.PI * 2;
-      const y = -4.5 + rand() * 12.5;
-      dustData.push({
-        radius,
-        angle,
-        y,
-        bobAmp: 0.25 + rand() * 0.55,
-        bobFreq: 1 + Math.floor(rand() * 2), // Integer cycles per 15s loop
-        dir: rand() > 0.5 ? 1 : -1
+      ctx.fillStyle = '#22c55e';
+      [[85, 75, 55, 45], [115, 130, 38, 62], [240, 68, 48, 35], [250, 108, 44, 58], [310, 64, 95, 55], [375, 122, 46, 30], [400, 165, 44, 30]].forEach(([x, y, bw, bh]) => {
+        ctx.beginPath(); ctx.roundRect(x, y, bw, bh, 10); ctx.fill();
       });
-      dustPositions[i * 3] = Math.cos(angle) * radius;
-      dustPositions[i * 3 + 1] = y;
-      dustPositions[i * 3 + 2] = Math.sin(angle) * radius;
-    }
-    const dustGeo = new THREE.BufferGeometry();
-    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
-    const dustMat = new THREE.PointsMaterial({
-      size: 0.38,
-      map: glowTexCyan,
-      transparent: true,
-      opacity: 0.65,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false
-    });
-    const dustPoints = new THREE.Points(dustGeo, dustMat);
-    scene.add(dustPoints);
 
-    // Subtle atmospheric backlight halo behind the floating city
-    const backdropHalo = new THREE.Sprite(
-      new THREE.SpriteMaterial({
-        map: glowTexCyan,
-        color: 0x1d4ed8,
-        transparent: true,
-        opacity: 0.26,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false
-      })
-    );
-    backdropHalo.position.set(0, 1.5, 0);
-    backdropHalo.scale.set(22, 22, 1);
-    scene.add(backdropHalo);
-
-    // =========================================================================
-    // 6. ROOT CITY GROUP & FLOATING PLATFORM
-    // =========================================================================
-    const cityRoot = new THREE.Group();
-    scene.add(cityRoot);
-
-    // Central anti-gravity hub & underside reactor rings
-    const hubGroup = new THREE.Group();
-    cityRoot.add(hubGroup);
-
-    const centralPlaza = new THREE.Mesh(
-      new THREE.CylinderGeometry(PLATFORM_INNER_R + 0.08, PLATFORM_INNER_R * 0.85, 0.36, 32),
-      matDeck
-    );
-    centralPlaza.position.y = -0.18;
-    centralPlaza.receiveShadow = true;
-    centralPlaza.castShadow = true;
-    hubGroup.add(centralPlaza);
-
-    const plazaRimRing = new THREE.Mesh(
-      new THREE.TorusGeometry(PLATFORM_INNER_R + 0.04, 0.045, 10, 48),
-      matGoldTrim
-    );
-    plazaRimRing.rotation.x = Math.PI / 2;
-    plazaRimRing.position.y = 0.01;
-    hubGroup.add(plazaRimRing);
-
-    const reactorCoreBottom = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.85, 0),
-      matCyanGlow
-    );
-    reactorCoreBottom.position.y = -0.88;
-    reactorCoreBottom.scale.set(1.1, 0.75, 1.1);
-    hubGroup.add(reactorCoreBottom);
-
-    const thrusterRing1 = new THREE.Mesh(
-      new THREE.TorusGeometry(2.3, 0.055, 10, 48),
-      matCyanGlow
-    );
-    thrusterRing1.rotation.x = Math.PI / 2;
-    thrusterRing1.position.y = -0.58;
-    hubGroup.add(thrusterRing1);
-
-    const thrusterRing2 = new THREE.Mesh(
-      new THREE.TorusGeometry(3.8, 0.04, 10, 64),
-      matGoldGlow
-    );
-    thrusterRing2.rotation.x = Math.PI / 2;
-    thrusterRing2.position.y = -0.45;
-    hubGroup.add(thrusterRing2);
-
-    // Soft downward anti-gravity light cone under the platform
-    const coneMat = new THREE.MeshBasicMaterial({
-      color: 0x38bdf8,
-      transparent: true,
-      opacity: 0.14,
-      side: THREE.DoubleSide,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false
-    });
-    const underCone = new THREE.Mesh(
-      new THREE.ConeGeometry(2.6, 3.4, 32, 1, true),
-      coneMat
-    );
-    underCone.position.y = -2.35;
-    hubGroup.add(underCone);
-
-    // =========================================================================
-    // 7. 8 HINGED PLATFORM SECTORS + OUTER LOTUS PETALS + TREES + STREETLIGHTS
-    // =========================================================================
-    const sectorPivotGroups = [];
-    const outerPetalGroups = [];
-    const dynamicPropsOnSectors = []; // Trees & streetlights that tuck slightly on fold
-
-    // Helper: create a beveled wedge geometry spanning [-halfAngle, +halfAngle]
-    // starting at x = 0 (hinge radius) out to x = length
-    function createWedgeGeometry(innerR, outerR, thickness, halfAngle) {
-      const length = outerR - innerR;
-      const shape = new THREE.Shape();
-      const wInner = Math.tan(halfAngle) * innerR;
-      const wOuter = Math.tan(halfAngle) * outerR;
-      shape.moveTo(0, -wInner);
-      shape.lineTo(length, -wOuter);
-      shape.lineTo(length, wOuter);
-      shape.lineTo(0, wInner);
-      shape.closePath();
-
-      const geo = new THREE.ExtrudeGeometry(shape, {
-        depth: thickness,
-        bevelEnabled: true,
-        bevelThickness: 0.04,
-        bevelSize: 0.03,
-        bevelSegments: 2
+      [[374, 118, '#ef4444'], [388, 136, '#f59e0b'], [244, 124, '#f97316']].forEach(([x, y, col]) => {
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
       });
-      // Orient so X = radial outward, Y = vertical thickness, Z = tangent width
-      geo.rotateX(-Math.PI / 2);
-      geo.translate(0, -thickness, 0);
-      return geo;
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
     }
 
-    const wedgeGeo = createWedgeGeometry(PLATFORM_INNER_R, PLATFORM_OUTER_R, 0.24, Math.PI / SECTORS - 0.014);
-    const petalGeo = createWedgeGeometry(PLATFORM_OUTER_R, PLATFORM_OUTER_R + 0.92, 0.14, Math.PI / SECTORS - 0.045);
+    // Shared Materials
+    const matGrass = new THREE.MeshStandardMaterial({ map: createStudTexture('#4ade80', '#22c55e', 34, 34), roughness: 0.72 });
+    const matSidewalk = new THREE.MeshStandardMaterial({ map: createStudTexture('#cbd5e1', '#94a3b8', 28, 3), roughness: 0.65 });
+    const matRoad = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
+    const matMetal = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.25, metalness: 0.85 });
+    const matDarkMetal = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.38, metalness: 0.75 });
+    const matRubber = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.88, metalness: 0.05 });
+    const matBasketballRubber = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.72 });
+    const matGloveRubber = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.45 });
 
-    // Shared tree & streetlight geometries
-    const trunkGeo = new THREE.CylinderGeometry(0.025, 0.045, 0.24, 6);
-    const canopyGeo1 = new THREE.IcosahedronGeometry(0.16, 0);
-    const canopyGeo2 = new THREE.IcosahedronGeometry(0.11, 0);
-    const poleGeo = new THREE.CylinderGeometry(0.015, 0.022, 0.42, 6);
-    const lampArmGeo = new THREE.BoxGeometry(0.1, 0.018, 0.018);
-    const lampBulbGeo = new THREE.SphereGeometry(0.035, 8, 8);
+    const rubberMeshes = [];
+    const registerRubber = (mesh) => { rubberMeshes.push(mesh); return mesh; };
 
-    function createStylizedTree() {
+    // =========================================================================
+    // 5. ROBLOX WORLD TERRAIN, BUILDINGS & PROPS
+    // =========================================================================
+    const baseplate = new THREE.Mesh(new THREE.BoxGeometry(72, 1, 72), matGrass);
+    baseplate.position.y = -0.5;
+    baseplate.receiveShadow = true;
+    scene.add(baseplate);
+
+    const sidewalkNear = new THREE.Mesh(new THREE.BoxGeometry(72, 0.14, 4.4), matSidewalk);
+    sidewalkNear.position.set(0, 0.07, 5.7);
+    sidewalkNear.receiveShadow = true;
+    scene.add(sidewalkNear);
+
+    const sidewalkFar = new THREE.Mesh(new THREE.BoxGeometry(72, 0.14, 4.4), matSidewalk);
+    sidewalkFar.position.set(0, 0.07, -5.7);
+    sidewalkFar.receiveShadow = true;
+    scene.add(sidewalkFar);
+
+    const roadMesh = new THREE.Mesh(new THREE.BoxGeometry(72, 0.04, 7.2), matRoad);
+    roadMesh.position.set(0, 0.02, 0);
+    roadMesh.receiveShadow = true;
+    scene.add(roadMesh);
+
+    for (let x = -30; x <= 30; x += 3.2) {
+      const dash = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.05, 0.18), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+      dash.position.set(x, 0.025, 0);
+      scene.add(dash);
+    }
+
+    const runway = new THREE.Mesh(new THREE.BoxGeometry(68, 0.05, 5.2), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 }));
+    runway.position.set(0, 0.025, -15.5);
+    runway.receiveShadow = true;
+    scene.add(runway);
+
+    for (let x = -28; x <= 28; x += 4.5) {
+      const mark = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.06, 0.26), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+      mark.position.set(x, 0.03, -15.5);
+      scene.add(mark);
+    }
+
+    function createRobloxBuilding(x, z, w, h, d, wallHex, roofHex, signColor = null) {
       const g = new THREE.Group();
-      const trunk = new THREE.Mesh(trunkGeo, matTreeTrunk);
-      trunk.position.y = 0.12;
-      trunk.castShadow = true;
-      g.add(trunk);
-
-      const c1 = new THREE.Mesh(canopyGeo1, matTreeFoliage);
-      c1.position.y = 0.30;
-      c1.scale.set(1.0, 1.25, 1.0);
-      c1.castShadow = true;
-      g.add(c1);
-
-      const c2 = new THREE.Mesh(canopyGeo2, matTreeFoliage);
-      c2.position.set(0.03, 0.45, -0.02);
-      c2.rotation.y = 0.8;
-      c2.castShadow = true;
-      g.add(c2);
-
-      return g;
-    }
-
-    function createStreetlight(glowTex) {
-      const g = new THREE.Group();
-      const pole = new THREE.Mesh(poleGeo, matObsidian);
-      pole.position.y = 0.21;
-      g.add(pole);
-
-      const arm = new THREE.Mesh(lampArmGeo, matGoldTrim);
-      arm.position.set(0.04, 0.41, 0);
-      g.add(arm);
-
-      const bulb = new THREE.Mesh(lampBulbGeo, matGoldGlow);
-      bulb.position.set(0.085, 0.39, 0);
-      g.add(bulb);
-
-      // Cheap additive light pool on ground instead of costly PointLights
-      const pool = new THREE.Sprite(
-        new THREE.SpriteMaterial({
-          map: glowTex,
-          transparent: true,
-          opacity: 0.42,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false
-        })
-      );
-      pool.position.set(0.06, 0.03, 0);
-      pool.scale.set(0.55, 0.55, 1);
-      g.add(pool);
-
-      return g;
-    }
-
-    const sectorAngleStep = (Math.PI * 2) / SECTORS;
-
-    for (let s = 0; s < SECTORS; s++) {
-      // Offset sector center by half-step so radial roads run cleanly along seams
-      const sectorAngle = s * sectorAngleStep + sectorAngleStep * 0.5;
-
-      const sectorRoot = new THREE.Group();
-      sectorRoot.rotation.y = sectorAngle;
-      cityRoot.add(sectorRoot);
-
-      // Hinge pivot positioned at PLATFORM_INNER_R
-      const pivot = new THREE.Group();
-      pivot.position.set(PLATFORM_INNER_R, 0, 0);
-      sectorRoot.add(pivot);
-      sectorPivotGroups.push(pivot);
-
-      const wedgeMesh = new THREE.Mesh(wedgeGeo, matDeck);
-      wedgeMesh.receiveShadow = true;
-      wedgeMesh.castShadow = true;
-      pivot.add(wedgeMesh);
-
-      // Glowing inlaid energy rib along center of each sector wedge
-      const rib = new THREE.Mesh(
-        new THREE.BoxGeometry(PLATFORM_OUTER_R - PLATFORM_INNER_R - 0.3, 0.025, 0.06),
-        s % 2 === 0 ? matCyanGlow : matGoldTrim
-      );
-      rib.position.set((PLATFORM_OUTER_R - PLATFORM_INNER_R) * 0.5, 0.012, 0);
-      pivot.add(rib);
-
-      // Outer hinged glowing lotus petal
-      const petalPivot = new THREE.Group();
-      petalPivot.position.set(PLATFORM_OUTER_R - PLATFORM_INNER_R, 0, 0);
-      pivot.add(petalPivot);
-      outerPetalGroups.push(petalPivot);
-
-      const petalMesh = new THREE.Mesh(petalGeo, matObsidian);
-      petalMesh.castShadow = true;
-      petalMesh.receiveShadow = true;
-      petalPivot.add(petalMesh);
-
-      const petalTrim = new THREE.Mesh(
-        new THREE.BoxGeometry(0.12, 0.04, 3.9),
-        matCyanGlow
-      );
-      petalTrim.position.set(0.84, -0.02, 0);
-      petalPivot.add(petalTrim);
-
-      // Populate stylized trees & streetlights inside each sector
-      const treePlacements = [
-        { x: 1.05, z: -0.58, scale: 0.95 },
-        { x: 2.35, z: 0.98, scale: 1.1 },
-        { x: 3.15, z: -1.12, scale: 0.9 },
-        { x: 4.15, z: 0.65, scale: 1.05 }
-      ];
-      treePlacements.forEach((tp) => {
-        const tree = createStylizedTree();
-        tree.position.set(tp.x, 0.01, tp.z);
-        tree.rotation.y = rand() * Math.PI * 2;
-        tree.scale.setScalar(tp.scale);
-        pivot.add(tree);
-        dynamicPropsOnSectors.push({ mesh: tree, baseScale: tp.scale });
+      const wallMat = new THREE.MeshStandardMaterial({
+        map: createStudTexture(wallHex, '#00000022', Math.max(1, Math.round(w / 2)), Math.max(1, Math.round(h / 2))),
+        roughness: 0.55
       });
+      const body = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 2, 0.08), wallMat);
+      body.position.y = h * 0.5;
+      body.castShadow = true;
+      body.receiveShadow = true;
+      g.add(body);
 
-      const lightPlacements = [
-        { x: 1.35, z: 0.72, rot: Math.PI },
-        { x: 2.75, z: -1.32, rot: 0 },
-        { x: 3.85, z: 1.48, rot: Math.PI }
-      ];
-      lightPlacements.forEach((lp) => {
-        const sl = createStreetlight(glowTexGold);
-        sl.position.set(lp.x, 0.01, lp.z);
-        sl.rotation.y = lp.rot;
-        pivot.add(sl);
-        dynamicPropsOnSectors.push({ mesh: sl, baseScale: 1.0 });
-      });
-    }
-
-    // =========================================================================
-    // 8. CENTRAL SPIRE + HIDDEN INNER OCTAHEDRAL CORE
-    // =========================================================================
-    const centralSpireGroup = new THREE.Group();
-    cityRoot.add(centralSpireGroup);
-
-    // Multi-tiered futuristic needle tower
-    const spireBase = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.92, 0.65, 8), matObsidian);
-    spireBase.position.y = 0.325;
-    spireBase.castShadow = true;
-    spireBase.receiveShadow = true;
-    centralSpireGroup.add(spireBase);
-
-    const spireTier1 = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.68, 1.85, 8), facadeMaterials[0]);
-    spireTier1.position.y = 1.55;
-    spireTier1.castShadow = true;
-    centralSpireGroup.add(spireTier1);
-
-    const spireRing = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.045, 8, 24), matGoldTrim);
-    spireRing.rotation.x = Math.PI / 2;
-    spireRing.position.y = 2.48;
-    centralSpireGroup.add(spireRing);
-
-    const spireTier2 = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.44, 1.55, 8), facadeMaterials[1]);
-    spireTier2.position.y = 3.25;
-    spireTier2.castShadow = true;
-    centralSpireGroup.add(spireTier2);
-
-    const spireCrown = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.75, 8), matGoldTrim);
-    spireCrown.position.y = 4.38;
-    spireCrown.castShadow = true;
-    centralSpireGroup.add(spireCrown);
-
-    const spireNeedle = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.045, 0.85, 6), matCyanGlow);
-    spireNeedle.position.y = 5.08;
-    centralSpireGroup.add(spireNeedle);
-
-    // 4 sliding architectural buttress fins around central spire
-    const spireFins = [];
-    for (let f = 0; f < 4; f++) {
-      const angle = (f * Math.PI) / 2 + Math.PI / 4;
-      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.7, 0.36), matGoldTrim);
-      fin.position.set(Math.cos(angle) * 0.62, 1.55, Math.sin(angle) * 0.62);
-      fin.rotation.y = -angle;
-      fin.castShadow = true;
-      centralSpireGroup.add(fin);
-      spireFins.push({ mesh: fin, angle });
-    }
-
-    // Inner glowing geometric jewel revealed & amplified during fold
-    const innerJewelGroup = new THREE.Group();
-    innerJewelGroup.position.y = CORE_CENTER_Y;
-    cityRoot.add(innerJewelGroup);
-
-    const jewelCore = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.95, 0),
-      new THREE.MeshStandardMaterial({
-        color: 0x7dd3fc,
-        emissive: 0x38bdf8,
-        emissiveIntensity: 2.6,
-        roughness: 0.15,
-        metalness: 0.3
-      })
-    );
-    innerJewelGroup.add(jewelCore);
-
-    const jewelWire = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(1.32, 0),
-      new THREE.MeshBasicMaterial({
-        color: 0xfde68a,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.75
-      })
-    );
-    innerJewelGroup.add(jewelWire);
-
-    // =========================================================================
-    // 9. COMPOSITE MINIATURE BUILDINGS & FOLD-TO-CRYSTAL TARGETS
-    // =========================================================================
-    // Builds a multi-part skyscraper (podium + shaft + setback + crown/beacon)
-    function buildCompositeTower(spec) {
-      const group = new THREE.Group();
-      const { w, d, h, style, matIdx, accentMat } = spec;
-      const fMat = facadeMaterials[matIdx];
-
-      // Podium base
-      const podiumH = h * 0.16;
-      const podium = new THREE.Mesh(new THREE.BoxGeometry(w * 1.15, podiumH, d * 1.15), matObsidian);
-      podium.position.y = podiumH * 0.5;
-      podium.castShadow = true;
-      podium.receiveShadow = true;
-      group.add(podium);
-
-      // Main illuminated tower shaft
-      const shaftH = h * 0.56;
-      const shaft = new THREE.Mesh(new THREE.BoxGeometry(w, shaftH, d), fMat);
-      shaft.position.y = podiumH + shaftH * 0.5;
-      shaft.castShadow = true;
-      shaft.receiveShadow = true;
-      group.add(shaft);
-
-      // Glowing trim collar between tiers
-      const collar = new THREE.Mesh(new THREE.BoxGeometry(w * 1.05, 0.045, d * 1.05), accentMat);
-      collar.position.y = podiumH + shaftH;
-      group.add(collar);
-
-      // Upper architectural setback
-      const upperH = h * 0.28;
-      const upper = new THREE.Mesh(
-        style === 'cyl'
-          ? new THREE.CylinderGeometry(w * 0.34, w * 0.42, upperH, 8)
-          : new THREE.BoxGeometry(w * 0.68, upperH, d * 0.68),
-        facadeMaterials[(matIdx + 1) % facadeMaterials.length]
+      const roof = new THREE.Mesh(
+        new RoundedBoxGeometry(w + 0.3, 0.35, d + 0.3, 2, 0.06),
+        new THREE.MeshStandardMaterial({ color: roofHex, roughness: 0.5 })
       );
-      upper.position.y = podiumH + shaftH + upperH * 0.5;
-      upper.castShadow = true;
-      group.add(upper);
+      roof.position.y = h + 0.15;
+      roof.castShadow = true;
+      g.add(roof);
 
-      // Rooftop detail (antenna / diagonal crown / glowing beacon)
-      const topY = podiumH + shaftH + upperH;
-      if (style === 'spire') {
-        const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.035, h * 0.24, 6), matGoldTrim);
-        mast.position.y = topY + h * 0.12;
-        group.add(mast);
-        const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), accentMat);
-        beacon.position.y = topY + h * 0.24;
-        group.add(beacon);
-      } else if (style === 'slanted') {
-        const cap = new THREE.Mesh(new THREE.ConeGeometry(w * 0.46, h * 0.18, 4), matGoldTrim);
-        cap.position.y = topY + h * 0.09;
-        cap.rotation.y = Math.PI * 0.25;
-        group.add(cap);
-      } else {
-        const halo = new THREE.Mesh(new THREE.TorusGeometry(w * 0.24, 0.022, 6, 16), accentMat);
-        halo.rotation.x = Math.PI / 2;
-        halo.position.y = topY + 0.06;
-        group.add(halo);
-      }
-
-      // Vertical glowing architectural fins on sides
-      const finGeo = new THREE.BoxGeometry(0.04, shaftH * 0.92, 0.05);
-      const fin1 = new THREE.Mesh(finGeo, accentMat);
-      fin1.position.set(w * 0.51, podiumH + shaftH * 0.5, 0);
-      group.add(fin1);
-
-      const fin2 = new THREE.Mesh(finGeo, accentMat);
-      fin2.position.set(-w * 0.51, podiumH + shaftH * 0.5, 0);
-      group.add(fin2);
-
-      return group;
-    }
-
-    const buildings = [];
-    const styles = ['spire', 'slanted', 'cyl'];
-
-    // 4 architectural tiers per sector (8 * 4 = 32 buildings)
-    // When fold=0: organic-feeling urban skyline.
-    // When fold=1: symmetrical stellated 3D geometric crystal around (0, CORE_CENTER_Y, 0)!
-    for (let s = 0; s < SECTORS; s++) {
-      const sectorCenterAngle = s * sectorAngleStep + sectorAngleStep * 0.5;
-
-      const tierConfigs = [
-        // Tier 0: Tall inner-ring skyscrapers -> fold into upper 8-spike crown
-        {
-          rHome: 2.15 + (rand() - 0.5) * 0.25,
-          angOffset: (rand() - 0.5) * 0.14,
-          w: 0.48 + rand() * 0.12,
-          d: 0.48 + rand() * 0.12,
-          h: 2.65 + rand() * 0.75,
-          foldR: 1.55,
-          foldY: CORE_CENTER_Y + 0.75,
-          foldPitch: 0.78, // ~45 deg outward-upward crystal spike
-          foldScale: 0.88
-        },
-        // Tier 1: Mid-high towers -> fold into equatorial turbine star ring
-        {
-          rHome: 3.35 + (rand() - 0.5) * 0.35,
-          angOffset: -0.16 + (rand() - 0.5) * 0.08,
-          w: 0.52 + rand() * 0.14,
-          d: 0.46 + rand() * 0.12,
-          h: 1.95 + rand() * 0.65,
-          foldR: 1.92,
-          foldY: CORE_CENTER_Y,
-          foldPitch: Math.PI * 0.5, // Horizontal radial spoke
-          foldScale: 0.92
-        },
-        // Tier 2: Mid-rise towers -> fold into lower inverted 8-spike calyx
-        {
-          rHome: 3.95 + (rand() - 0.5) * 0.35,
-          angOffset: 0.17 + (rand() - 0.5) * 0.08,
-          w: 0.46 + rand() * 0.12,
-          d: 0.46 + rand() * 0.12,
-          h: 1.55 + rand() * 0.55,
-          foldR: 1.48,
-          foldY: CORE_CENTER_Y - 0.78,
-          foldPitch: Math.PI - 0.78, // Inverted lower crystal spike
-          foldScale: 0.90        },
-        // Tier 3: Outer tech pavilions -> fold into apex geometric halo cap
-        {
-          rHome: 5.15 + (rand() - 0.5) * 0.30,
-          angOffset: (rand() - 0.5) * 0.16,
-          w: 0.44 + rand() * 0.12,
-          d: 0.44 + rand() * 0.12,
-          h: 1.15 + rand() * 0.40,
-          foldR: 0.95,
-          foldY: CORE_CENTER_Y + 1.68,
-          foldPitch: -0.52, // Tilted inward forming upper geometric crown
-          foldScale: 0.85
+      const winMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, emissive: 0x38bdf8, emissiveIntensity: 0.35 });
+      const rows = Math.floor(h / 2.2);
+      const cols = Math.max(1, Math.floor(w / 2.1));
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const win = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.0, 0.1), winMat);
+          win.position.set((c - (cols - 1) * 0.5) * 1.8, 1.6 + r * 2.1, d * 0.5 + 0.02);
+          g.add(win);
         }
-      ];
+      }
 
-      tierConfigs.forEach((cfg, tIdx) => {
-        const homeAngle = sectorCenterAngle + cfg.angOffset;
-        const homePos = new THREE.Vector3(
-          Math.cos(homeAngle) * cfg.rHome,
-          0.01,
-          Math.sin(homeAngle) * cfg.rHome
-        );
+      if (signColor) {
+        const c1 = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.36, 0.14), new THREE.MeshStandardMaterial({ color: signColor, emissive: signColor, emissiveIntensity: 0.3 }));
+        c1.position.set(0, h - 1.1, d * 0.5 + 0.06);
+        g.add(c1);
+        const c2 = new THREE.Mesh(new THREE.BoxGeometry(0.36, 1.3, 0.14), new THREE.MeshStandardMaterial({ color: signColor, emissive: signColor, emissiveIntensity: 0.3 }));
+        c2.position.set(0, h - 1.1, d * 0.5 + 0.06);
+        g.add(c2);
+      }
 
-        const homeQuat = new THREE.Quaternion().setFromEuler(
-          new THREE.Euler(0, -homeAngle + (rand() - 0.5) * 0.25, 0)
-        );
-
-        // Clean symmetrical geometric position & orientation at fold = 1
-        const foldAngle = sectorCenterAngle + (tIdx % 2 === 0 ? 0 : sectorAngleStep * 0.5);
-        const foldPos = new THREE.Vector3(
-          Math.cos(foldAngle) * cfg.foldR,
-          cfg.foldY,
-          Math.sin(foldAngle) * cfg.foldR
-        );
-
-        // Build quaternion: align radially outward, then pitch toward geometric facet
-        const qYaw = new THREE.Quaternion().setFromAxisAngle(
-          new THREE.Vector3(0, 1, 0),
-          -foldAngle + Math.PI * 0.5
-        );
-        const qPitch = new THREE.Quaternion().setFromAxisAngle(
-          new THREE.Vector3(1, 0, 0),
-          cfg.foldPitch
-        );
-        const foldQuat = qYaw.multiply(qPitch);
-
-        const mesh = buildCompositeTower({
-          w: cfg.w,
-          d: cfg.d,
-          h: cfg.h,
-          style: styles[(s + tIdx) % styles.length],
-          matIdx: (s + tIdx) % facadeMaterials.length,
-          accentMat: (s + tIdx) % 2 === 0 ? matCyanGlow : matGoldGlow
-        });
-
-        mesh.position.copy(homePos);
-        mesh.quaternion.copy(homeQuat);
-        cityRoot.add(mesh);
-
-        // Stagger delay: outer buildings begin folding slightly earlier than inner core
-        const stagger = ((cfg.rHome - 2.0) / 3.5) * 0.22 + (s / SECTORS) * 0.08;
-
-        buildings.push({
-          mesh,
-          homePos,
-          homeQuat,
-          foldPos,
-          foldQuat,
-          foldScale: cfg.foldScale,
-          stagger,
-          swirlDir: tIdx % 2 === 0 ? 1 : -1
-        });
-      });
+      g.position.set(x, 0, z);
+      scene.add(g);
     }
+
+    createRobloxBuilding(-13, -10.5, 6.2, 8.5, 5.2, '#60a5fa', '#1e40af');
+    createRobloxBuilding(-5.2, -10.5, 5.6, 6.4, 5.0, '#fbbf24', '#b45309');
+    createRobloxBuilding(2.6, -10.5, 6.6, 9.6, 5.4, '#f8fafc', '#dc2626', 0xef4444); // BloxHospital
+    createRobloxBuilding(10.8, -10.5, 5.8, 7.2, 5.0, '#a78bfa', '#5b21b6');
+    createRobloxBuilding(-20, 6.8, 5.5, 7.0, 5.5, '#f97316', '#9a3412');
+    createRobloxBuilding(20, 6.8, 5.5, 8.2, 5.5, '#34d399', '#065f46');
+
+    function createRobloxTree(x, z) {
+      const t = new THREE.Group();
+      const trunk = new THREE.Mesh(new RoundedBoxGeometry(0.55, 2.0, 0.55, 2, 0.06), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+      trunk.position.y = 1.0; trunk.castShadow = true; t.add(trunk);
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.7 });
+      const b1 = new THREE.Mesh(new RoundedBoxGeometry(2.1, 1.5, 2.1, 2, 0.12), leafMat);
+      b1.position.y = 2.4; b1.castShadow = true; t.add(b1);
+      const b2 = new THREE.Mesh(new RoundedBoxGeometry(1.4, 1.1, 1.4, 2, 0.12), leafMat);
+      b2.position.y = 3.5; b2.castShadow = true; t.add(b2);
+      t.position.set(x, 0, z);
+      scene.add(t);
+    }
+    createRobloxTree(-14.5, 6.8);
+    createRobloxTree(-1.5, -8.0);
+    createRobloxTree(14.5, 6.8);
+
+    // Basketball Court
+    const courtFloor = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.16, 4.4), new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.7 }));
+    courtFloor.position.set(-8.2, 0.08, 7.8);
+    courtFloor.receiveShadow = true;
+    scene.add(courtFloor);
+
+    const hoopGroup = new THREE.Group();
+    hoopGroup.position.set(-10.8, 0, 7.8);
+    const hoopPole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 3.2, 10), matDarkMetal);
+    hoopPole.position.y = 1.6; hoopPole.castShadow = true; hoopGroup.add(hoopPole);
+    const backboard = new THREE.Mesh(new RoundedBoxGeometry(0.12, 1.1, 1.6, 2, 0.03), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+    backboard.position.set(0.35, 2.9, 0); hoopGroup.add(backboard);
+    const rimHoop = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.04, 8, 20), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
+    rimHoop.rotation.x = Math.PI / 2; rimHoop.position.set(0.72, 2.65, 0); hoopGroup.add(rimHoop);
+    scene.add(hoopGroup);
 
     // =========================================================================
-    // 10. BENDING & FOLDING ROADS (DYNAMIC GPU-FRIENDLY VERTEX RIBBONS)
+    // 6. EXPRESSIVE ROBLOX AVATARS (6 CHARACTERS + 3D EMOTES & DIZZY STARS)
     // =========================================================================
-    const roadsGroup = new THREE.Group();
-    cityRoot.add(roadsGroup);
+    function createRobloxAvatar(cfg) {
+      const { skinHex, torsoHex, legsHex, hatColor, hasGloves, hasSneakerSoles } = cfg;
+      const root = new THREE.Group();
+      const bodyPivot = new THREE.Group(); // Used for leans, jumps & falls!
+      root.add(bodyPivot);
 
-    // A) 8 Radial Avenues sharing ONE dynamically bent ribbon geometry (99 verts!)
-    const RADIAL_SEGS = 32;
-    const ROAD_HALF_W = 0.21;
-    const radialRoadGeo = new THREE.PlaneGeometry(1, ROAD_HALF_W * 2, RADIAL_SEGS, 1);
-    const radialBaseUV = radialRoadGeo.attributes.uv.array.slice();
-    // Adjust UV repeat along road length
-    for (let i = 0; i < radialBaseUV.length; i += 2) {
-      radialRoadGeo.attributes.uv.array[i] = radialBaseUV[i];
-      radialRoadGeo.attributes.uv.array[i + 1] = radialBaseUV[i + 1] * 3.5;
-    }
+      const matSkin = new THREE.MeshStandardMaterial({ color: skinHex, roughness: 0.45 });
+      const matTorso = new THREE.MeshStandardMaterial({ color: torsoHex, roughness: 0.5 });
+      const matLegs = new THREE.MeshStandardMaterial({ color: legsHex, roughness: 0.55 });
 
-    for (let s = 0; s < SECTORS; s++) {
-      const roadMesh = new THREE.Mesh(radialRoadGeo, matRoad);
-      roadMesh.rotation.y = -s * sectorAngleStep;
-      roadMesh.receiveShadow = true;
-      roadsGroup.add(roadMesh);
-    }
+      const faces = {
+        happy: createRobloxFaceTexture('happy', skinHex),
+        focused: createRobloxFaceTexture('focused', skinHex),
+        shock: createRobloxFaceTexture('shock', skinHex),
+        panic: createRobloxFaceTexture('panic', skinHex),
+        dizzy: createRobloxFaceTexture('dizzy', skinHex)
+      };
 
-    // Updates all 8 radial road avenues simultaneously to bend into geodesic arches
-    function updateRadialRoadsGeometry(fold) {
-      const posAttr = radialRoadGeo.attributes.position;
-      const count = posAttr.count;
-      const cols = RADIAL_SEGS + 1;
+      const torso = new THREE.Mesh(new RoundedBoxGeometry(0.95, 1.0, 0.5, 2, 0.06), matTorso);
+      torso.position.y = 1.5; torso.castShadow = true; bodyPivot.add(torso);
 
-      for (let i = 0; i < count; i++) {
-        const col = i % cols;
-        const row = Math.floor(i / cols); // 0 or 1 across road width
-        const u = col / RADIAL_SEGS;      // 0 (inner plaza) -> 1 (outer rim)
-        const vSide = row === 0 ? -1 : 1;
+      const headGroup = new THREE.Group();
+      headGroup.position.set(0, 2.28, 0);
+      bodyPivot.add(headGroup);
 
-        // Flat road coordinates
-        const flatR = PLATFORM_INNER_R + u * (PLATFORM_OUTER_R - PLATFORM_INNER_R);
-        const flatY = 0.025;
-        const flatZ = vSide * ROAD_HALF_W;
+      const headCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.56, 20), matSkin);
+      headCyl.castShadow = true; headGroup.add(headCyl);
 
-        // Folded geodesic arch coordinates wrapping gracefully around the crystal
-        const archR = 2.65 * Math.sin(u * Math.PI * 0.88) + 0.32;
-        const archY = CORE_CENTER_Y - 2.25 * Math.cos(u * Math.PI * 0.95) + 0.45 * Math.sin(u * Math.PI);
-        const helicalZ = vSide * ROAD_HALF_W * (1 - fold * 0.25) + Math.sin(u * Math.PI) * 0.65 * fold;
+      const faceMat = new THREE.MeshStandardMaterial({ map: faces.happy, roughness: 0.4 });
+      const facePlane = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.52), faceMat);
+      facePlane.position.set(0, 0, 0.342);
+      headGroup.add(facePlane);
 
-        const r = THREE.MathUtils.lerp(flatR, archR, fold);
-        const y = THREE.MathUtils.lerp(flatY, archY, fold);
-        const z = THREE.MathUtils.lerp(flatZ, helicalZ, fold);
-
-        posAttr.setXYZ(i, r, y, z);
+      if (hatColor) {
+        const hat = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.39, 0.41, 0.22, 18),
+          new THREE.MeshStandardMaterial({ color: hatColor, roughness: 0.4 })
+        );
+        hat.position.y = 0.24; hat.castShadow = true; headGroup.add(hat);
       }
-      posAttr.needsUpdate = true;
-      radialRoadGeo.computeVertexNormals();
-    }
-    updateRadialRoadsGeometry(0);
 
-    // B) 2 Concentric Ring Roads split into 8 curved arcs each (16 folding ribbons)
-    const ARC_SEGS = 16;
-    function createRingArcGeometry(radius, halfWidth) {
-      const geo = new THREE.PlaneGeometry(1, halfWidth * 2, ARC_SEGS, 1);
-      const pos = geo.attributes.position;
-      const uv = geo.attributes.uv;
-      const cols = ARC_SEGS + 1;
-      const span = sectorAngleStep * 0.88;
+      // Floating 3D Exclamation Alert ("!") above head during panic
+      const alertMark = new THREE.Group();
+      alertMark.position.set(0, 0.72, 0);
+      const alertMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 0.6 });
+      const bar = new THREE.Mesh(new RoundedBoxGeometry(0.12, 0.36, 0.12, 2, 0.03), alertMat);
+      bar.position.y = 0.14;
+      const dot = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), alertMat);
+      dot.position.y = -0.14;
+      alertMark.add(bar, dot);
+      alertMark.visible = false;
+      headGroup.add(alertMark);
 
-      for (let i = 0; i < pos.count; i++) {
-        const col = i % cols;
-        const row = Math.floor(i / cols);
-        const u = col / ARC_SEGS - 0.5;
-        const angle = u * span;
-        const r = radius + (row === 0 ? -halfWidth : halfWidth);
-        pos.setXYZ(i, Math.cos(angle) * r, 0, Math.sin(angle) * r);
-        uv.setXY(i, row, (col / ARC_SEGS) * 2.2);
+      // Spinning 3D Golden Dizzy Stars for aftermath
+      const dizzyRing = new THREE.Group();
+      dizzyRing.position.set(0, 0.52, 0);
+      const starMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xeab308, emissiveIntensity: 0.5 });
+      for (let i = 0; i < 3; i++) {
+        const a = (i / 3) * Math.PI * 2;
+        const st = new THREE.Mesh(new THREE.OctahedronGeometry(0.085, 0), starMat);
+        st.position.set(Math.cos(a) * 0.42, 0, Math.sin(a) * 0.42);
+        dizzyRing.add(st);
       }
-      geo.computeVertexNormals();
-      return geo;
-    }
+      dizzyRing.visible = false;
+      headGroup.add(dizzyRing);
 
-    const innerRingArcGeo = createRingArcGeometry(2.78, 0.16);
-    const outerRingArcGeo = createRingArcGeometry(4.65, 0.18);
-    const ringArcs = [];
-
-    [
-      { geo: innerRingArcGeo, rHome: 2.78, rFold: 2.55, tiltSign: 1, yFold: CORE_CENTER_Y },
-      { geo: outerRingArcGeo, rHome: 4.65, rFold: 3.05, tiltSign: -1, yFold: CORE_CENTER_Y }
-    ].forEach((ringSpec, rIdx) => {
-      for (let s = 0; s < SECTORS; s++) {
+      const makeArm = (side) => {
         const pivot = new THREE.Group();
-        const baseAngle = s * sectorAngleStep + sectorAngleStep * 0.5;
-        pivot.rotation.y = baseAngle;
-        roadsGroup.add(pivot);
+        pivot.position.set(side * 0.72, 1.92, 0);
+        const arm = new THREE.Mesh(new RoundedBoxGeometry(0.42, 0.96, 0.44, 2, 0.06), matSkin);
+        arm.position.y = -0.44; arm.castShadow = true; pivot.add(arm);
 
-        const arcMesh = new THREE.Mesh(ringSpec.geo, matRoad);
-        arcMesh.position.y = 0.03;
-        arcMesh.receiveShadow = true;
-        pivot.add(arcMesh);
+        if (hasGloves) {
+          const glove = registerRubber(new THREE.Mesh(new RoundedBoxGeometry(0.45, 0.32, 0.47, 2, 0.05), matGloveRubber));
+          glove.position.y = -0.80; pivot.add(glove);
+        }
+        bodyPivot.add(pivot);
+        return pivot;
+      };
+      const leftArm = makeArm(-1);
+      const rightArm = makeArm(1);
 
-        ringArcs.push({
-          pivot,
-          mesh: arcMesh,
-          baseAngle,
-          rIdx,
-          tiltDir: (s % 2 === 0 ? 1 : -1) * ringSpec.tiltSign,
-          scaleTarget: ringSpec.rFold / ringSpec.rHome,
-          yFold: ringSpec.yFold
-        });
+      const makeLeg = (side) => {
+        const pivot = new THREE.Group();
+        pivot.position.set(side * 0.24, 1.0, 0);
+        const leg = new THREE.Mesh(new RoundedBoxGeometry(0.44, 0.96, 0.46, 2, 0.06), matLegs);
+        leg.position.y = -0.48; leg.castShadow = true; pivot.add(leg);
+
+        if (hasSneakerSoles) {
+          const shoeUpper = new THREE.Mesh(new RoundedBoxGeometry(0.47, 0.16, 0.56, 2, 0.04), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
+          shoeUpper.position.set(0, -0.84, 0.04); pivot.add(shoeUpper);
+          const sole = registerRubber(new THREE.Mesh(new RoundedBoxGeometry(0.49, 0.11, 0.59, 2, 0.03), new THREE.MeshStandardMaterial({ color: 0xf8fafc })));
+          sole.position.set(0, -0.95, 0.04); pivot.add(sole);
+        }
+        bodyPivot.add(pivot);
+        return pivot;
+      };
+      const leftLeg = makeLeg(-1);
+      const rightLeg = makeLeg(1);
+
+      scene.add(root);
+
+      let currentMood = 'happy';
+      return {
+        root,
+        bodyPivot,
+        headGroup,
+        leftArm,
+        rightArm,
+        leftLeg,
+        rightLeg,
+        alertMark,
+        dizzyRing,
+        setMood(m) {
+          if (currentMood === m) return;
+          currentMood = m;
+          faceMat.map = faces[m] || faces.happy;
+          faceMat.needsUpdate = true;
+        }
+      };
+    }
+
+    const noobAvatar = createRobloxAvatar({ skinHex: '#facc15', torsoHex: '#2563eb', legsHex: '#22c55e' });
+    noobAvatar.root.position.set(-7.6, 0.16, 7.8);
+    noobAvatar.root.rotation.y = 0.2;
+
+    const runnerAvatar = createRobloxAvatar({ skinHex: '#e2a375', torsoHex: '#f8fafc', legsHex: '#1e3a8a', hatColor: '#ef4444', hasSneakerSoles: true });
+    runnerAvatar.root.position.set(-2.5, 0.14, 5.2);
+
+    const engineerAvatar = createRobloxAvatar({ skinHex: '#facc15', torsoHex: '#f97316', legsHex: '#334155', hatColor: '#eab308' });
+    engineerAvatar.root.position.set(5.9, 0.14, 6.4);
+    engineerAvatar.root.rotation.y = Math.PI * 0.35;
+
+    const doctorAvatar = createRobloxAvatar({ skinHex: '#9a5b38', torsoHex: '#f8fafc', legsHex: '#0f766e', hasGloves: true });
+    doctorAvatar.root.position.set(3.2, 0.14, -6.5);
+    doctorAvatar.root.rotation.y = 0.15;
+
+    // 5th Avatar: Car Driver inspecting skidded rim in Ch 3
+    const driverAvatar = createRobloxAvatar({ skinHex: '#facc15', torsoHex: '#10b981', legsHex: '#1e293b', hatColor: '#3b82f6' });
+    driverAvatar.root.position.set(-1.6, 0.14, 4.6);
+
+    // 6th Avatar: Airport Crew waving by runway in Ch 4
+    const pilotCrew = createRobloxAvatar({ skinHex: '#e2a375', torsoHex: '#eab308', legsHex: '#334155', hatColor: '#f97316' });
+    pilotCrew.root.position.set(-4.5, 0.14, -10.5);
+    pilotCrew.root.rotation.y = Math.PI;
+
+    const basketball = registerRubber(new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 16), matBasketballRubber));
+    basketball.castShadow = true;
+    scene.add(basketball);
+
+    // =========================================================================
+    // 7. ROBLOX VEHICLES & AIRLINER
+    // =========================================================================
+    function createRobloxVehicle({ bodyHex, length, height, width, isBus = false }) {
+      const car = new THREE.Group();
+      const bodyGroup = new THREE.Group();
+      car.add(bodyGroup);
+
+      const matBody = new THREE.MeshStandardMaterial({ color: bodyHex, roughness: 0.35, metalness: 0.15 });
+      const chassis = new THREE.Mesh(new RoundedBoxGeometry(length, height * 0.52, width, 2, 0.1), matBody);
+      chassis.position.y = 0.62; chassis.castShadow = true; bodyGroup.add(chassis);
+
+      const cabinLen = isBus ? length * 0.88 : length * 0.55;
+      const cabin = new THREE.Mesh(
+        new RoundedBoxGeometry(cabinLen, height * 0.5, width * 0.92, 2, 0.1),
+        isBus ? matBody : new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.25 })
+      );
+      cabin.position.set(isBus ? -0.15 : -0.1, 0.62 + height * 0.46, 0);
+      cabin.castShadow = true;
+      bodyGroup.add(cabin);
+
+      const wind = new THREE.Mesh(
+        new THREE.BoxGeometry(cabinLen * 0.86, height * 0.32, width * 0.95),
+        new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.1, metalness: 0.3 })
+      );
+      wind.position.copy(cabin.position);
+      bodyGroup.add(wind);
+
+      const wheelPositions = isBus
+        ? [[-length * 0.34, -width * 0.5], [-length * 0.34, width * 0.5], [0.1, -width * 0.5], [0.1, width * 0.5], [length * 0.34, -width * 0.5], [length * 0.34, width * 0.5]]
+        : [[-length * 0.32, -width * 0.5], [-length * 0.32, width * 0.5], [length * 0.32, -width * 0.5], [length * 0.32, width * 0.5]];
+
+      const wheels = [];
+      wheelPositions.forEach(([wx, wz]) => {
+        const wPivot = new THREE.Group();
+        wPivot.position.set(wx, 0.44, wz);
+        car.add(wPivot);
+        const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.26, 16), matMetal);
+        rim.rotation.x = Math.PI / 2; rim.castShadow = true; wPivot.add(rim);
+        const tire = registerRubber(new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.125, 12, 22), matRubber));
+        tire.castShadow = true; wPivot.add(tire);
+        wheels.push(wPivot);
+      });
+
+      scene.add(car);
+      return { root: car, bodyGroup, wheels };
+    }
+
+    const redCar = createRobloxVehicle({ bodyHex: 0xef4444, length: 3.4, height: 1.25, width: 1.7 });
+    const yellowBus = createRobloxVehicle({ bodyHex: 0xfacc15, length: 5.4, height: 1.9, width: 1.95, isBus: true });
+    const blueTruck = createRobloxVehicle({ bodyHex: 0x3b82f6, length: 3.8, height: 1.45, width: 1.8 });
+
+    const looseTire1 = registerRubber(new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.125, 12, 22), matRubber));
+    looseTire1.castShadow = true;
+    scene.add(looseTire1);
+
+    // Jetliner
+    const planeGroup = new THREE.Group();
+    const matPlaneBody = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 });
+    const matPlaneBlue = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35 });
+    const fuselage = new THREE.Mesh(new RoundedBoxGeometry(6.8, 1.35, 1.35, 3, 0.45), matPlaneBody);
+    fuselage.castShadow = true; planeGroup.add(fuselage);
+    const wings = new THREE.Mesh(new RoundedBoxGeometry(1.7, 0.16, 7.6, 2, 0.05), matPlaneBlue);
+    wings.position.set(0.2, -0.25, 0); wings.castShadow = true; planeGroup.add(wings);
+    const tailFin = new THREE.Mesh(new RoundedBoxGeometry(1.1, 1.4, 0.18, 2, 0.05), matPlaneBlue);
+    tailFin.position.set(-2.7, 0.95, 0); planeGroup.add(tailFin);
+
+    [[1.8, 0], [-0.4, -0.8], [-0.4, 0.8]].forEach(([gx, gz]) => {
+      const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.75, 8), matMetal);
+      strut.position.set(gx, -0.9, gz); planeGroup.add(strut);
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.22, 12), matMetal);
+      hub.rotation.x = Math.PI / 2; hub.position.set(gx, -1.25, gz); planeGroup.add(hub);
+      const gearTire = registerRubber(new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.09, 10, 18), matRubber));
+      gearTire.position.set(gx, -1.25, gz); planeGroup.add(gearTire);
+    });
+    scene.add(planeGroup);
+
+    // =========================================================================
+    // 8. PIPE STATION, POWER POLE, SPARKS, WATER JETS & ELECTRIC ARCS
+    // =========================================================================
+    const pipeStation = new THREE.Group();
+    pipeStation.position.set(7.6, 0.14, 6.0);
+    scene.add(pipeStation);
+
+    const pipeLeft = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 1.5, 16), matDarkMetal);
+    pipeLeft.rotation.z = Math.PI / 2; pipeLeft.position.set(-0.82, 1.0, 0); pipeLeft.castShadow = true; pipeStation.add(pipeLeft);
+    const flangeL = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.12, 18), matMetal);
+    flangeL.rotation.z = Math.PI / 2; flangeL.position.set(-0.08, 1.0, 0); pipeStation.add(flangeL);
+    const pipeRight = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 1.5, 16), matDarkMetal);
+    pipeRight.rotation.z = Math.PI / 2; pipeRight.position.set(0.82, 1.0, 0); pipeRight.castShadow = true; pipeStation.add(pipeRight);
+    const flangeR = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.12, 18), matMetal);
+    flangeR.rotation.z = Math.PI / 2; flangeR.position.set(0.08, 1.0, 0); pipeStation.add(flangeR);
+
+    const pipeORing = registerRubber(new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.06, 10, 22), matRubber));
+    pipeORing.rotation.y = Math.PI / 2; pipeORing.position.set(0, 1.0, 0); pipeStation.add(pipeORing);
+
+    const poleGroup = new THREE.Group();
+    poleGroup.position.set(9.8, 0.14, 5.4);
+    scene.add(poleGroup);
+    const polePost = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 5.4, 10), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+    polePost.position.y = 2.7; polePost.castShadow = true; poleGroup.add(polePost);
+    const crossBar = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 2.2), matDarkMetal);
+    crossBar.position.y = 4.9; poleGroup.add(crossBar);
+    const transformer = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.85, 14), matDarkMetal);
+    transformer.position.set(-0.35, 4.1, 0); poleGroup.add(transformer);
+    [-0.7, 0.7].forEach((bz) => {
+      const sleeve = registerRubber(new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.45, 12), matRubber));
+      sleeve.position.set(0, 5.18, bz); poleGroup.add(sleeve);
+    });
+
+    const SPARK_COUNT = 64;
+    const sparkMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.08, 0.08, 0.18), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }), SPARK_COUNT);
+    scene.add(sparkMesh);
+
+    const WATER_COUNT = 80;
+    const waterMesh = new THREE.InstancedMesh(
+      new THREE.SphereGeometry(0.09, 6, 6),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.35, roughness: 0.1 }),
+      WATER_COUNT
+    );
+    scene.add(waterMesh);
+
+    const arcGeo = new THREE.BufferGeometry().setFromPoints(Array.from({ length: 8 }, () => new THREE.Vector3()));
+    const electricArc = new THREE.Line(arcGeo, new THREE.LineBasicMaterial({ color: 0x67e8f9 }));
+    poleGroup.add(electricArc);
+
+    // =========================================================================
+    // 9. CASE-STUDY 3D CUTAWAYS (CH 3, 4, 5, 6)
+    // =========================================================================
+    const cutawayTireGroup = new THREE.Group();
+    const cwRim = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.55, 24), matMetal);
+    cwRim.rotation.x = Math.PI / 2; cutawayTireGroup.add(cwRim);
+    const cwRubber = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.30, 16, 32), matRubber);
+    cutawayTireGroup.add(cwRubber);
+    scene.add(cutawayTireGroup);
+
+    const polymerGroup = new THREE.Group();
+    const polymerNodes = [];
+    const nodeGeo = new THREE.SphereGeometry(0.14, 12, 10);
+    const nodeMatA = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.35 });
+    const nodeMatB = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.35 });
+    for (let i = 0; i < 24; i++) {
+      const m = new THREE.Mesh(nodeGeo, i % 2 === 0 ? nodeMatA : nodeMatB);
+      polymerGroup.add(m); polymerNodes.push(m);
+    }
+    scene.add(polymerGroup);
+
+    const cutawaySealGroup = new THREE.Group();
+    const csPipeA = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.85, 20), matDarkMetal);
+    csPipeA.rotation.z = Math.PI / 2; csPipeA.position.x = -0.85; cutawaySealGroup.add(csPipeA);
+    const csPipeB = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.85, 20), matDarkMetal);
+    csPipeB.rotation.z = Math.PI / 2; csPipeB.position.x = 0.85; cutawaySealGroup.add(csPipeB);
+    const csORing = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.085, 14, 28), matRubber);
+    csORing.rotation.y = Math.PI / 2; cutawaySealGroup.add(csORing);
+    const csCopper = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 2.2, 16), new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.85, roughness: 0.25 }));
+    csCopper.rotation.z = Math.PI / 2; csCopper.position.y = -1.05; cutawaySealGroup.add(csCopper);
+    const csJacket = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 1.35, 16), matRubber);
+    csJacket.rotation.z = Math.PI / 2; csJacket.position.y = -1.05; cutawaySealGroup.add(csJacket);
+    scene.add(cutawaySealGroup);
+
+    const supplyGlobe = new THREE.Mesh(
+      new THREE.SphereGeometry(1.65, 32, 24),
+      new THREE.MeshStandardMaterial({ map: createEarthTexture(), roughness: 0.45 })
+    );
+    scene.add(supplyGlobe);
+
+    // =========================================================================
+    // 10. AUTO DIRECTOR CAMERA HIGHLIGHTING EVERY MAIN EVENT
+    // =========================================================================
+    // Fast, intentional cuts & smooth tracking shots highlighting each event!
+    const DIRECTOR_SHOTS = [
+      { t: 0,    pos: [0.0, 10.5, 20.5],  look: [0.0, 1.5, 0.0] },    // Aerial intro
+      { t: 8.5,  pos: [-4.2, 2.9, 12.6],  look: [-6.6, 1.7, 7.6] },   // Close on Noob dribbling basketball
+      { t: 13.5, pos: [-2.0, 2.8, 10.2],  look: [-0.8, 1.6, 4.2] },   // Runner jogging past street
+      { t: 19.3, pos: [2.2, 2.4, 7.4],    look: [-0.2, 0.9, 1.7] },   // Tight on Red Car right before 0:20!
+      { t: 20.1, pos: [2.4, 2.2, 6.2],    look: [0.2, 0.6, 2.0] },    // VANISH! Bare rim sparks closeup
+      { t: 23.0, pos: [1.6, 2.6, 9.8],    look: [2.5, 1.1, 5.4] },    // Quick pan to Runner slipping flat!
+      { t: 25.8, pos: [9.8, 3.2, 11.4],   look: [8.0, 2.5, 5.8] },    // Quick pan to Pipe Burst + Power Arc + Engineer panic!
+      { t: 29.8, pos: [5.5, 3.6, 11.8],   look: [4.2, 1.8, 4.0] },    // Wide aftermath snap at 0:30
+      { t: 31.2, pos: [2.8, 2.2, 7.2],    look: [0.4, 1.4, 1.7] },    // Ch 3: Red Car + Tire Separation Cutaway
+      { t: 51.0, pos: [-1.4, 2.4, 6.4],   look: [-0.2, 1.3, 1.7] },
+      { t: 52.4, pos: [-6.5, 4.8, -3.5],  look: [-2.0, 3.5, -14.5] }, // Ch 4: Chase Airliner descent + Crew
+      { t: 71.0, pos: [4.2, 5.2, -3.2],   look: [0.5, 3.1, -14.5] },
+      { t: 72.4, pos: [11.2, 2.9, 11.2],  look: [8.0, 2.1, 5.8] },    // Ch 5: Pipe O-Ring + Cable Cutaway
+      { t: 79.0, pos: [5.6, 2.7, -1.8],   look: [3.2, 1.7, -6.5] },   // Quick visit to Doctor outside BloxHospital!
+      { t: 85.0, pos: [7.2, 3.3, 11.0],   look: [8.6, 3.1, 5.6] },    // Back to Substation Power Pole arcs
+      { t: 92.2, pos: [-2.2, 5.2, 13.5],  look: [0.0, 2.4, 1.5] },    // Ch 6: Global Supply Globe + Traffic Chaos
+      { t: 109.5,pos: [4.2, 4.8, 12.5],   look: [0.0, 2.4, 1.5] },
+      { t: 111.0,pos: [2.0, 8.8, 18.5],   look: [0.0, 1.8, 0.0] },    // Finale Crane Pullout
+      { t: 120.0,pos: [0.0, 10.5, 20.5],  look: [0.0, 1.5, 0.0] }
+    ];
+
+    const tmpCamPos = new THREE.Vector3();
+    const tmpCamLook = new THREE.Vector3();
+    const instDummy = new THREE.Object3D();
+
+    const smoothstep = (x) => {
+      const c = Math.max(0, Math.min(1, x));
+      return c * c * (3 - 2 * c);
+    };
+
+    function evaluateAutoCamera(t) {
+      let idx = 0;
+      for (let i = 0; i < DIRECTOR_SHOTS.length - 1; i++) {
+        if (t >= DIRECTOR_SHOTS[i].t && t <= DIRECTOR_SHOTS[i + 1].t) {
+          idx = i;
+          break;
+        }
+      }
+      const a = DIRECTOR_SHOTS[idx];
+      const b = DIRECTOR_SHOTS[Math.min(idx + 1, DIRECTOR_SHOTS.length - 1)];
+      const span = Math.max(0.001, b.t - a.t);
+      const u = smoothstep((t - a.t) / span);
+
+      tmpCamPos.set(
+        THREE.MathUtils.lerp(a.pos[0], b.pos[0], u),
+        THREE.MathUtils.lerp(a.pos[1], b.pos[1], u),
+        THREE.MathUtils.lerp(a.pos[2], b.pos[2], u)
+      );
+      tmpCamLook.set(
+        THREE.MathUtils.lerp(a.look[0], b.look[0], u),
+        THREE.MathUtils.lerp(a.look[1], b.look[1], u),
+        THREE.MathUtils.lerp(a.look[2], b.look[2], u)
+      );
+
+      // Dynamic impact vibration during 10s vanish
+      if (t >= 20.0 && t <= 24.5) {
+        const shake = (1 - (t - 20.0) / 4.5) * 0.08;
+        tmpCamPos.x += Math.sin(t * 50) * shake;
+        tmpCamPos.y += Math.cos(t * 55) * shake;
+      }
+
+      camera.position.copy(tmpCamPos);
+      camera.lookAt(tmpCamLook);
+    }
+
+    // =========================================================================
+    // 11. PLAYER CONTROLS & INTERACTION
+    // =========================================================================
+    const chapterTitleEl = document.getElementById('chapterTitle');
+    const statusPillEl = document.getElementById('statusPill');
+    const captionCardEl = document.getElementById('captionCard');
+    const factKickerEl = document.getElementById('factKicker');
+    const factTextEl = document.getElementById('factText');
+    const timelineTrack = document.getElementById('timelineTrack');
+    const timelineFill = document.getElementById('timelineFill');
+    const timecodeEl = document.getElementById('timecode');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const jumpVanishBtn = document.getElementById('jumpVanishBtn');
+    const camModeBtn = document.getElementById('camModeBtn');
+
+    let videoTime = 0;
+    let isPlaying = true;
+    let freeOrbit = false;
+    let prevTime = performance.now();
+
+    const formatTime = (sec) => {
+      const s = Math.max(0, Math.floor(sec));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    };
+
+    playPauseBtn.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      playPauseBtn.textContent = isPlaying ? 'Pause' : 'Play';
+    });
+
+    restartBtn.addEventListener('click', () => {
+      videoTime = 0;
+      isPlaying = true;
+      playPauseBtn.textContent = 'Pause';
+      lastBeepSec = -1;
+      lastVanishState = false;
+    });
+
+    jumpVanishBtn.addEventListener('click', () => {
+      videoTime = 18.8;
+      isPlaying = true;
+      playPauseBtn.textContent = 'Pause';
+      lastBeepSec = -1;
+      lastVanishState = false;
+    });
+
+    camModeBtn.addEventListener('click', () => {
+      freeOrbit = !freeOrbit;
+      orbit.enabled = freeOrbit;
+      camModeBtn.textContent = freeOrbit ? 'Cam: Free Orbit' : 'Cam: Auto Director';
+      camModeBtn.classList.toggle('active', freeOrbit);
+      if (freeOrbit) {
+        orbit.target.copy(tmpCamLook);
+        orbit.update();
       }
     });
 
-    // =========================================================================
-    // 11. MOVING TRAFFIC / DATA DRONES (SLOW CINEMATIC ORBITS)
-    // =========================================================================
-    const drones = [];
-    const droneGeo = new THREE.CapsuleGeometry(0.032, 0.14, 4, 6);
-    droneGeo.rotateZ(Math.PI / 2);
-
-    for (let i = 0; i < 24; i++) {
-      const isCyan = i % 2 === 0;
-      const mesh = new THREE.Mesh(droneGeo, isCyan ? matCyanGlow : matGoldGlow);
-      cityRoot.add(mesh);
-      drones.push({
-        mesh,
-        ringR: i < 12 ? 2.78 : 4.65,
-        phase: (i / 12) * Math.PI * 2,
-        cyclesPerLoop: i < 12 ? 2 : -1, // Deliberate, slower motion across the 120s sequence
-        laneOffset: (i % 3 - 1) * 0.055,
-        orbitTilt: (i % 4 - 1.5) * 0.35
-      });
-    }
+    let scrubbing = false;
+    const scrubTo = (clientX) => {
+      const rect = timelineTrack.getBoundingClientRect();
+      videoTime = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) * VIDEO_DURATION;
+    };
+    timelineTrack.addEventListener('pointerdown', (e) => { scrubbing = true; scrubTo(e.clientX); });
+    window.addEventListener('pointermove', (e) => { if (scrubbing) scrubTo(e.clientX); });
+    window.addEventListener('pointerup', () => { scrubbing = false; });
 
     // =========================================================================
-    // 12. CINEMATIC CLOSED-LOOP CAMERA CHOREOGRAPHY (120s sequence)
+    // 12. SIMULATION & EXPRESSION LOOP
     // =========================================================================
-    // Closed Catmull-Rom spline carries the camera through the full two-minute sequence.
-    const camPosCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.0, 15.2, 25.5),   // Opening: High cosmic approach
-      new THREE.Vector3(10.2, 7.8, 20.0),   // Early sequence: Swoop down toward skyline
-      new THREE.Vector3(16.4, 4.3, 8.6),    // City reveal: Low dramatic skyline orbit
-      new THREE.Vector3(11.6, 5.1, -13.8),  // City reveal: Sweeping behind city
-      new THREE.Vector3(-8.4, 9.6, -19.2),  // Mid-sequence: Rising as fold wave begins
-      new THREE.Vector3(-18.2, 11.0, -3.4), // Mid-sequence: Side vista during transformation
-      new THREE.Vector3(-13.4, 8.4, 15.2),  // Transformation: Converging geometry
-      new THREE.Vector3(-3.4, 5.0, 16.4),   // Transformation: Hero framing on crystal core
-      new THREE.Vector3(6.8, 4.4, 14.6),    // Crystal reveal: Intimate orbit around artifact
-      new THREE.Vector3(5.4, 11.8, 22.0)    // Ending: Rising smoothly as city blooms open
-    ], true, 'catmullrom', 0.5);
+    function updateSceneAtTime(t) {
+      const isVanished = t >= VANISH_START && t < VANISH_END;
+      const isAftermath = t >= VANISH_END && t < 110.0;
 
-    const camTargetCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, 1.0, 0),
-      new THREE.Vector3(0, 1.5, 0),
-      new THREE.Vector3(0, 1.8, 0),
-      new THREE.Vector3(0, 1.7, 0),
-      new THREE.Vector3(0, 1.9, 0),
-      new THREE.Vector3(0, 2.2, 0),
-      new THREE.Vector3(0, 2.35, 0),
-      new THREE.Vector3(0, 2.35, 0),
-      new THREE.Vector3(0, 2.35, 0),
-      new THREE.Vector3(0, 1.5, 0)
-    ], true, 'catmullrom', 0.5);
+      // Update external Cinema Bar
+      const activeCh = CHAPTERS.find((c) => t >= c.start && t < c.end) || CHAPTERS[CHAPTERS.length - 1];
+      chapterTitleEl.textContent = activeCh.title;
 
-    // =========================================================================
-    // 13. EASING & ENVELOPE FUNCTIONS
-    // =========================================================================
-    function easeInOutCubic(x) {
-      return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-    }
-
-    function easeInOutQuint(x) {
-      return x < 0.5 ? 16 * x * x * x * x * x : 1 - Math.pow(-2 * x + 2, 5) / 2;
-    }
-
-    function clamp01(x) {
-      return Math.max(0, Math.min(1, x));
-    }
-
-    // Two-minute story arc:
-    // 00-48s: establish the miniature city, skyline, roads and moving traffic.
-    // 48-84s: a gradual, staggered origami transformation into the crystal.
-    // 84-105s: hold on the completed glowing geometric structure.
-    // 105-120s: unfold back into the city for a clean cinematic loop point.
-    function computeFoldFactor(t, stagger = 0) {
-      const foldStart = 48.0;
-      const foldEnd = 84.0;
-      const holdEnd = 105.0;
-      const unfoldEnd = 120.0;
-      if (t < foldStart) return 0;
-      if (t < foldEnd) {
-        const raw = (t - foldStart) / (foldEnd - foldStart);
-        const staggered = clamp01((raw - stagger * 0.35) / (1 - stagger * 0.35));
-        return easeInOutQuint(staggered);
+      let activeFact = FACTS[0];
+      for (let i = 0; i < FACTS.length; i++) {
+        if (t >= FACTS[i].t) activeFact = FACTS[i];
       }
-      if (t < holdEnd) return 1;
-      const rawUnfold = (t - holdEnd) / (unfoldEnd - holdEnd);
-      const staggeredUnfold = clamp01((rawUnfold - (0.3 - stagger) * 0.25) / 0.82);
-      return 1 - easeInOutCubic(staggeredUnfold);
+      factKickerEl.textContent = activeFact.kicker;
+      factTextEl.textContent = activeFact.text;
+      captionCardEl.className = `fact-line ${activeFact.tone === 'alert' ? 'alert' : activeFact.tone === 'warn' ? 'warn' : ''}`;
+
+      if (isVanished) {
+        statusPillEl.textContent = `NO RUBBER: ${Math.max(0, VANISH_END - t).toFixed(1)}s`;
+        statusPillEl.className = 'status-badge vanished';
+      } else if (isAftermath) {
+        statusPillEl.textContent = 'RUBBER RESTORED • AFTERSHOCK';
+        statusPillEl.className = 'status-badge aftermath';
+      } else {
+        statusPillEl.textContent = 'RUBBER: ACTIVE';
+        statusPillEl.className = 'status-badge';
+      }
+
+      timelineFill.style.width = `${(t / VIDEO_DURATION) * 100}%`;
+      timecodeEl.textContent = `${formatTime(t)} / 02:00`;
+
+      // Toggle all rubber meshes
+      for (let i = 0; i < rubberMeshes.length; i++) {
+        rubberMeshes[i].visible = !isVanished;
+      }
+
+      // Vehicles
+      const roadSpan = 50;
+      const wrapX = (raw) => ((((raw + roadSpan * 0.5) % roadSpan) + roadSpan) % roadSpan) - roadSpan * 0.5;
+
+      if (t < VANISH_START) {
+        redCar.root.position.set(wrapX(-18 + t * 0.9), 0, 1.75);
+        redCar.root.rotation.set(0, 0, 0);
+        redCar.bodyGroup.position.y = 0;
+        redCar.wheels.forEach((w) => (w.rotation.z = -t * 4.5));
+      } else if (isVanished) {
+        const skid = smoothstep((t - VANISH_START) / 10.0);
+        redCar.root.position.set(-0.2 + skid * 1.4, -0.20, 1.75 + skid * 1.35);
+        redCar.root.rotation.set(0.05 * skid, -0.48 * skid, 0.04);
+        redCar.bodyGroup.position.y = Math.sin(t * 45) * 0.018;
+      } else if (isAftermath) {
+        redCar.root.position.set(1.2, 0, 3.1);
+        redCar.root.rotation.set(0, -0.48, 0);
+        redCar.bodyGroup.position.y = 0;
+      } else {
+        const rt = t - 110;
+        redCar.root.position.set(wrapX(1.2 + rt * 1.4), 0, 1.75);
+        redCar.root.rotation.set(0, 0, 0);
+        redCar.wheels.forEach((w) => (w.rotation.z = -rt * 4.5));
+      }
+
+      if (t < VANISH_START) {
+        yellowBus.root.position.set(wrapX(16 - t * 0.65), 0, -1.75);
+        yellowBus.root.rotation.set(0, Math.PI, 0);
+      } else if (isVanished) {
+        const v = smoothstep((t - VANISH_START) / 10.0);
+        yellowBus.root.position.set(3.0 - v * 2.2, -0.20, -1.75 - v * 1.1);
+        yellowBus.root.rotation.set(0, Math.PI + v * 0.32, 0.03);
+      } else if (isAftermath) {
+        yellowBus.root.position.set(0.8, 0, -2.85);
+        yellowBus.root.rotation.set(0, Math.PI + 0.32, 0);
+      } else {
+        yellowBus.root.position.set(wrapX(0.8 - (t - 110) * 1.2), 0, -1.75);
+        yellowBus.root.rotation.set(0, Math.PI, 0);
+      }
+
+      if (t < VANISH_START) {
+        blueTruck.root.position.set(wrapX(-4 + t * 0.75), 0, 1.75);
+        blueTruck.root.rotation.set(0, 0, 0);
+      } else if (isVanished) {
+        const v = smoothstep((t - VANISH_START) / 10.0);
+        blueTruck.root.position.set(11.0 + v * 1.9, -0.20, 1.75 - v * 0.7);
+        blueTruck.root.rotation.set(0, 0.38 * v, 0);
+      } else if (isAftermath) {
+        blueTruck.root.position.set(12.9, 0, 1.05);
+        blueTruck.root.rotation.set(0, 0.38, 0);
+      } else {
+        blueTruck.root.position.set(wrapX(12.9 + (t - 110) * 1.4), 0, 1.75);
+        blueTruck.root.rotation.set(0, 0, 0);
+      }
+
+      looseTire1.visible = isAftermath;
+      if (isAftermath) {
+        const rollT = t - VANISH_END;
+        looseTire1.position.set(3.5 + Math.min(8.5, rollT * 0.45), 0.42, 3.8);
+        looseTire1.rotation.z = -rollT * 3.0;
+      }
+
+      // Airliner
+      if (t >= 50 && t <= 74) {
+        const p = (t - 50) / 24;
+        planeGroup.position.set(-14 + p * 28, 7.5 - Math.sin(p * Math.PI) * 5.2, -15.5);
+        planeGroup.rotation.z = Math.cos(p * Math.PI) * -0.14;
+      } else {
+        planeGroup.position.set(wrapX(-18 + t * 1.3), 8.5, -15.5);
+        planeGroup.rotation.z = 0;
+      }
+
+      // ---------------------------------------------------------------------
+      // EXPRESSIVE AVATAR ACTING & EMOTES
+      // ---------------------------------------------------------------------
+      // 1) Noob playing basketball -> startled jump & looking down at empty hands!
+      if (t < VANISH_START || t >= 110) {
+        const bounce = Math.abs(Math.sin(t * 5.2));
+        basketball.position.set(-7.2, 0.4 + bounce * 1.05, 8.2);
+        noobAvatar.setMood('happy');
+        noobAvatar.alertMark.visible = false;
+        noobAvatar.dizzyRing.visible = false;
+        noobAvatar.bodyPivot.position.y = bounce * 0.08;
+        noobAvatar.bodyPivot.rotation.set(0.08, 0, 0);
+        noobAvatar.rightArm.rotation.x = -0.6 - bounce * 0.55;
+        noobAvatar.leftArm.rotation.x = -0.15;
+        noobAvatar.headGroup.rotation.set(0.18, 0.1, 0);
+      } else if (isVanished) {
+        const jump = Math.max(0, Math.sin((t - VANISH_START) * 5.5)) * 0.45;
+        noobAvatar.setMood(t < 23 ? 'shock' : 'panic');
+        noobAvatar.alertMark.visible = true;
+        noobAvatar.alertMark.rotation.y = t * 5;
+        noobAvatar.dizzyRing.visible = false;
+        noobAvatar.bodyPivot.position.y = jump;
+        noobAvatar.bodyPivot.rotation.set(-0.1, 0, Math.sin(t * 16) * 0.08);
+        noobAvatar.leftArm.rotation.set(-2.6 + Math.sin(t * 20) * 0.35, 0, -0.35);
+        noobAvatar.rightArm.rotation.set(-2.6 - Math.sin(t * 20) * 0.35, 0, 0.35);
+        noobAvatar.headGroup.rotation.set(-0.2, Math.sin(t * 14) * 0.28, Math.sin(t * 10) * 0.1);
+      } else {
+        basketball.position.set(-6.4, 0.4, 8.8);
+        noobAvatar.setMood('dizzy');
+        noobAvatar.alertMark.visible = false;
+        noobAvatar.dizzyRing.visible = true;
+        noobAvatar.dizzyRing.rotation.y = t * 4;
+        noobAvatar.bodyPivot.position.y = 0;
+        noobAvatar.bodyPivot.rotation.set(0.05, 0, 0);
+        noobAvatar.leftArm.rotation.set(-0.4, 0, 0);
+        noobAvatar.rightArm.rotation.set(-0.4, 0, 0);
+        noobAvatar.headGroup.rotation.set(0.1, Math.sin(t * 2.5) * 0.2, Math.cos(t * 2) * 0.12);
+      }
+
+      // 2) Runner jogging -> flails mid-air & tumbles onto back with dizzy stars!
+      if (t < VANISH_START) {
+        const runX = -6.0 + ((t * 1.1) % 10.5);
+        runnerAvatar.root.position.set(runX, 0.14 + Math.abs(Math.sin(t * 8)) * 0.16, 5.2);
+        runnerAvatar.root.rotation.set(0, Math.PI * 0.5, 0);
+        runnerAvatar.bodyPivot.position.set(0, 0, 0);
+        runnerAvatar.bodyPivot.rotation.set(0.14, 0, 0);
+        runnerAvatar.setMood('focused');
+        runnerAvatar.alertMark.visible = false;
+        runnerAvatar.dizzyRing.visible = false;
+        runnerAvatar.leftLeg.rotation.x = Math.sin(t * 8) * 0.75;
+        runnerAvatar.rightLeg.rotation.x = -Math.sin(t * 8) * 0.75;
+        runnerAvatar.leftArm.rotation.set(-Math.sin(t * 8) * 0.75, 0, 0);
+        runnerAvatar.rightArm.rotation.set(Math.sin(t * 8) * 0.75, 0, 0);
+        runnerAvatar.headGroup.rotation.set(-0.08, 0, 0);
+      } else if (isVanished) {
+        const slipT = Math.min(1, (t - VANISH_START) / 1.4);
+        const hop = Math.sin(slipT * Math.PI) * 0.48;
+        runnerAvatar.root.position.set(2.8, 0.14 + hop, 5.2);
+        runnerAvatar.root.rotation.set(0, Math.PI * 0.5, 0);
+        // Falls backward onto back (-Math.PI * 0.46 on X when facing +Z locally!)
+        runnerAvatar.bodyPivot.position.set(0, slipT * 0.35, -slipT * 0.4);
+        runnerAvatar.bodyPivot.rotation.set(-slipT * 1.45, 0, 0);
+        runnerAvatar.setMood(t < 22.5 ? 'shock' : 'panic');
+        runnerAvatar.alertMark.visible = t < 24;
+        runnerAvatar.dizzyRing.visible = t >= 24;
+        runnerAvatar.dizzyRing.rotation.y = t * 5.5;
+        // Kicking legs & flailing arms on ground!
+        runnerAvatar.leftLeg.rotation.x = -0.4 + Math.sin(t * 14) * 0.35;
+        runnerAvatar.rightLeg.rotation.x = -0.4 - Math.sin(t * 14) * 0.35;
+        runnerAvatar.leftArm.rotation.set(-2.3 + Math.sin(t * 18) * 0.4, 0, -0.4);
+        runnerAvatar.rightArm.rotation.set(-2.3 - Math.sin(t * 18) * 0.4, 0, 0.4);
+        runnerAvatar.headGroup.rotation.set(0.35, Math.sin(t * 10) * 0.25, 0);
+      } else if (isAftermath) {
+        runnerAvatar.root.position.set(2.8, 0.14, 5.2);
+        runnerAvatar.root.rotation.set(0, Math.PI * 0.3, 0);
+        runnerAvatar.bodyPivot.position.set(0, 0, 0);
+        runnerAvatar.bodyPivot.rotation.set(-0.15, 0, 0);
+        runnerAvatar.setMood('dizzy');
+        runnerAvatar.alertMark.visible = false;
+        runnerAvatar.dizzyRing.visible = true;
+        runnerAvatar.dizzyRing.rotation.y = t * 4.5;
+        runnerAvatar.leftLeg.rotation.x = 0;
+        runnerAvatar.rightLeg.rotation.x = 0;
+        runnerAvatar.leftArm.rotation.set(-0.2, 0, 0);
+        runnerAvatar.rightArm.rotation.set(-2.2, 0, -0.4); // Holding dizzy head!
+        runnerAvatar.headGroup.rotation.set(0.15, Math.sin(t * 2.5) * 0.22, Math.cos(t * 2) * 0.14);
+      } else {
+        const rt = t - 110;
+        runnerAvatar.root.position.set(-6.0 + ((rt * 1.1) % 10.5), 0.14 + Math.abs(Math.sin(rt * 8)) * 0.16, 5.2);
+        runnerAvatar.root.rotation.set(0, Math.PI * 0.5, 0);
+        runnerAvatar.bodyPivot.position.set(0, 0, 0);
+        runnerAvatar.bodyPivot.rotation.set(0.14, 0, 0);
+        runnerAvatar.setMood('happy');
+        runnerAvatar.dizzyRing.visible = false;
+        runnerAvatar.leftLeg.rotation.x = Math.sin(rt * 8) * 0.75;
+        runnerAvatar.rightLeg.rotation.x = -Math.sin(rt * 8) * 0.75;
+        runnerAvatar.leftArm.rotation.set(-Math.sin(rt * 8) * 0.75, 0, 0);
+        runnerAvatar.rightArm.rotation.set(Math.sin(rt * 8) * 0.75, 0, 0);
+      }
+
+      // 3) Engineer shielding face from bursting pipe & electric pole!
+      if (isVanished) {
+        engineerAvatar.setMood('panic');
+        engineerAvatar.alertMark.visible = true;
+        engineerAvatar.alertMark.rotation.y = t * 5;
+        engineerAvatar.bodyPivot.position.y = Math.abs(Math.sin(t * 9)) * 0.18;
+        engineerAvatar.bodyPivot.rotation.set(-0.2, 0, 0);
+        engineerAvatar.leftArm.rotation.set(-2.5 + Math.sin(t * 16) * 0.25, 0, -0.35);
+        engineerAvatar.rightArm.rotation.set(-2.1 - Math.sin(t * 16) * 0.25, 0, 0.35);
+        engineerAvatar.headGroup.rotation.set(-0.15, Math.sin(t * 12) * 0.3, 0);
+      } else if (isAftermath) {
+        engineerAvatar.setMood('shock');
+        engineerAvatar.alertMark.visible = t >= 72 && t <= 92;
+        engineerAvatar.bodyPivot.position.y = 0;
+        engineerAvatar.bodyPivot.rotation.set(0.1, 0, 0);
+        engineerAvatar.leftArm.rotation.set(-1.3, 0, -0.2); // Pointing at burst pipe!
+        engineerAvatar.rightArm.rotation.set(-0.3, 0, 0);
+        engineerAvatar.headGroup.rotation.set(0.1, -0.25, 0);
+      } else {
+        engineerAvatar.setMood('happy');
+        engineerAvatar.alertMark.visible = false;
+        engineerAvatar.bodyPivot.position.y = 0;
+        engineerAvatar.bodyPivot.rotation.set(0, 0, 0);
+        engineerAvatar.leftArm.rotation.set(Math.sin(t * 2) * 0.15, 0, 0);
+        engineerAvatar.rightArm.rotation.set(-0.5, 0, 0);
+      }
+
+      // 4) Doctor staring down at vanished gloves outside BloxHospital
+      if (isVanished || (t >= 78 && t <= 86)) {
+        doctorAvatar.setMood('shock');
+        doctorAvatar.alertMark.visible = true;
+        doctorAvatar.leftArm.rotation.set(-1.1, 0, 0.25);
+        doctorAvatar.rightArm.rotation.set(-1.1, 0, -0.25);
+        doctorAvatar.headGroup.rotation.set(0.32, Math.sin(t * 6) * 0.22, 0);
+      } else {
+        doctorAvatar.setMood(isAftermath ? 'dizzy' : 'happy');
+        doctorAvatar.alertMark.visible = false;
+        doctorAvatar.leftArm.rotation.set(0, 0, 0);
+        doctorAvatar.rightArm.rotation.set(Math.sin(t * 2) * 0.1, 0, 0);
+        doctorAvatar.headGroup.rotation.set(0, Math.sin(t * 1.4) * 0.15, 0);
+      }
+
+      // 5) Driver beside skidded Red Car (visible Ch 3 & Aftermath)
+      driverAvatar.root.visible = t >= 30 && t < 110;
+      if (driverAvatar.root.visible) {
+        driverAvatar.setMood(t < 52 ? 'shock' : 'dizzy');
+        driverAvatar.root.rotation.y = 0.65;
+        driverAvatar.rightArm.rotation.set(-1.4 + Math.sin(t * 4) * 0.2, 0, 0);
+        driverAvatar.leftArm.rotation.set(-1.1, 0, -0.3);
+        driverAvatar.headGroup.rotation.set(0.2, Math.sin(t * 2) * 0.2, 0);
+      }
+
+      // 6) Runway Ground Crew waving toward plane in Ch 4
+      pilotCrew.setMood(isVanished ? 'panic' : 'focused');
+      pilotCrew.leftArm.rotation.set(-2.4 + Math.sin(t * 6) * 0.5, 0, -0.4);
+      pilotCrew.rightArm.rotation.set(-2.4 - Math.sin(t * 6) * 0.5, 0, 0.4);
+
+      // Sparks
+      sparkMesh.visible = isVanished;
+      if (isVanished) {
+        for (let i = 0; i < SPARK_COUNT; i++) {
+          const life = (t * 3.4 + i * 0.17) % 1.0;
+          const origin = i < 32 ? redCar.root.position : yellowBus.root.position;
+          instDummy.position.set(
+            origin.x - life * (2.2 + (i % 5) * 0.4),
+            0.08 + Math.sin(life * Math.PI) * (0.65 + (i % 3) * 0.2),
+            origin.z + ((i % 7) - 3) * 0.22
+          );
+          instDummy.scale.setScalar(1 - life * 0.7);
+          instDummy.rotation.set(life * 5, life * 3, 0);
+          instDummy.updateMatrix();
+          sparkMesh.setMatrixAt(i, instDummy.matrix);
+        }
+        sparkMesh.instanceMatrix.needsUpdate = true;
+      }
+
+      // Water Spray
+      const showWater = isVanished || (t >= 72 && t <= 92);
+      waterMesh.visible = showWater;
+      if (showWater) {
+        const pressure = isVanished ? 1.0 : 0.78;
+        for (let i = 0; i < WATER_COUNT; i++) {
+          const life = (t * 2.1 + i * 0.13) % 1.0;
+          const angle = (i / WATER_COUNT) * Math.PI * 2;
+          const speed = (1.1 + (i % 4) * 0.35) * pressure;
+          instDummy.position.set(
+            7.6 + Math.cos(angle) * life * speed * 0.55,
+            Math.max(0.16, 1.14 + (life * 2.8 * pressure - 2.6 * life * life)),
+            6.0 + Math.sin(angle) * life * speed * 0.55
+          );
+          instDummy.scale.setScalar(0.6 + (1 - life) * 0.6);
+          instDummy.updateMatrix();
+          waterMesh.setMatrixAt(i, instDummy.matrix);
+        }
+        waterMesh.instanceMatrix.needsUpdate = true;
+      }
+
+      // Electric Arc
+      const showArc = isVanished || (t >= 84 && t <= 92);
+      electricArc.visible = showArc;
+      if (showArc) {
+        const arcPos = arcGeo.attributes.position;
+        for (let i = 0; i < 8; i++) {
+          const u = i / 7;
+          arcPos.setXYZ(
+            i,
+            i === 0 || i === 7 ? 0 : Math.sin(t * 55 + i * 3.1) * 0.25,
+            5.2 + (i === 0 || i === 7 ? 0 : Math.cos(t * 62 + i * 2.7) * 0.22),
+            -0.7 + u * 1.4
+          );
+        }
+        arcPos.needsUpdate = true;
+      }
+
+      // Case Study Cutaways
+      const showTireCut = t >= 31 && t <= 51.5;
+      cutawayTireGroup.visible = showTireCut;
+      if (showTireCut) {
+        cutawayTireGroup.scale.setScalar(smoothstep(Math.min((t - 31) * 1.5, (51.5 - t) * 1.5, 1)) * 0.95);
+        cutawayTireGroup.position.set(-0.2, 2.45 + Math.sin(t * 2) * 0.08, 1.75);
+        cutawayTireGroup.rotation.y = t * 0.9;
+        cwRubber.position.z = Math.max(0, Math.sin(t * 1.4)) * 0.85;
+      }
+
+      const showPoly = t >= 53 && t <= 71.5;
+      polymerGroup.visible = showPoly;
+      if (showPoly) {
+        polymerGroup.scale.setScalar(smoothstep(Math.min((t - 53) * 1.5, (71.5 - t) * 1.5, 1)));
+        polymerGroup.position.set(0, 3.6, -11.0);
+        const stretch = Math.sin(t * 1.8) * 0.5 + 0.5;
+        for (let i = 0; i < polymerNodes.length; i++) {
+          const row = Math.floor(i / 8) - 1;
+          const col = (i % 8) - 3.5;
+          polymerNodes[i].position.set(
+            col * THREE.MathUtils.lerp(0.32, 0.56, stretch),
+            THREE.MathUtils.lerp(Math.sin(i * 1.7 + t * 2) * 0.65, row * 0.38, stretch),
+            Math.cos(i) * (1 - stretch) * 0.35
+          );
+        }
+      }
+
+      const showSealCut = (t >= 73 && t <= 78.5) || (t >= 85 && t <= 91.5);
+      cutawaySealGroup.visible = showSealCut;
+      if (showSealCut) {
+        cutawaySealGroup.scale.setScalar(0.85);
+        cutawaySealGroup.position.set(8.3, 3.25, 5.8);
+        cutawaySealGroup.rotation.y = Math.sin(t * 0.6) * 0.35;
+        const explode = Math.sin(t * 1.5) * 0.5 + 0.5;
+        csORing.position.y = explode * 0.65;
+        csJacket.position.x = explode * 0.95;
+      }
+
+      const showGlobe = t >= 93 && t <= 109.5;
+      supplyGlobe.visible = showGlobe;
+      if (showGlobe) {
+        supplyGlobe.scale.setScalar(smoothstep(Math.min((t - 93) * 1.5, (109.5 - t) * 1.5, 1)));
+        supplyGlobe.position.set(0.2, 3.7, 2.5);
+        supplyGlobe.rotation.y = (t - 93) * 0.55;
+      }
+
+      if (!freeOrbit) {
+        evaluateAutoCamera(t);
+      } else {
+        orbit.update();
+      }
     }
-
-    // =========================================================================
-    // 14. ANIMATION LOOP (REQUESTANIMATIONFRAME — 120 SECOND MASTER TIMELINE)
-    // =========================================================================
-    const tmpPos = new THREE.Vector3();
-    const tmpQuat = new THREE.Quaternion();
-    const tmpCamPos = new THREE.Vector3();
-    const tmpCamTarget = new THREE.Vector3();
-    const swirlAxis = new THREE.Vector3(0, 1, 0);
-    const swirlQuat = new THREE.Quaternion();
-
-    const startTime = performance.now();
 
     function animate(now) {
       requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - prevTime) * 0.001);
+      prevTime = now;
 
-      const elapsedSec = (now - startTime) * 0.001;
-      const t = elapsedSec % LOOP_DURATION;
-      const loopNorm = t / LOOP_DURATION; // [0, 1)
-      const twoPiLoop = loopNorm * Math.PI * 2;
-
-      // 1. Update Sky & Space Particles (exact periodic motion)
-      skyMat.uniforms.uTime.value = t;
-      starField.rotation.y = twoPiLoop * 0.05;
-
-      const dPos = dustGeo.attributes.position;
-      for (let i = 0; i < DUST_COUNT; i++) {
-        const d = dustData[i];
-        const a = d.angle + twoPiLoop * d.dir;
-        const y = d.y + Math.sin(twoPiLoop * d.bobFreq + d.angle) * d.bobAmp;
-        dPos.setXYZ(i, Math.cos(a) * d.radius, y, Math.sin(a) * d.radius);
-      }
-      dPos.needsUpdate = true;
-
-      // 2. Global city hover & smooth fold amount
-      const globalFold = computeFoldFactor(t, 0.12);
-      cityRoot.position.y = Math.sin(twoPiLoop * 2) * 0.18;
-      // Rotate entire geometric artifact smoothly while folded (exact 0 net drift at loop end!)
-      cityRoot.rotation.y = globalFold * Math.sin(twoPiLoop) * 0.45;
-
-      // 3. Camera along seamless closed spline
-      camPosCurve.getPointAt(loopNorm, tmpCamPos);
-      camTargetCurve.getPointAt(loopNorm, tmpCamTarget);
-      camera.position.copy(tmpCamPos);
-      camera.lookAt(tmpCamTarget);
-
-      // 4. Platform Sectors & Outer Lotus Petals folding upward
-      const sectorFold = computeFoldFactor(t, 0.06);
-      for (let s = 0; s < SECTORS; s++) {
-        const wave = computeFoldFactor(t, (s / SECTORS) * 0.18);
-        sectorPivotGroups[s].rotation.z = wave * 1.18;     // ~68 deg upward lotus cradle
-        outerPetalGroups[s].rotation.z = wave * 1.06;      // ~61 deg extra inward cap
+      if (isPlaying && !scrubbing) {
+        videoTime += dt;
+        if (videoTime >= VIDEO_DURATION) {
+          videoTime = 0;
+          lastBeepSec = -1;
+          lastVanishState = false;
+        }
       }
 
-      // Tuck trees & streetlights slightly inside the closing shell
-      for (let i = 0; i < dynamicPropsOnSectors.length; i++) {
-        const p = dynamicPropsOnSectors[i];
-        const sc = p.baseScale * (1 - sectorFold * 0.42);
-        p.mesh.scale.setScalar(sc);
-      }
-
-      // 5. Central Spire & Inner Octahedral Jewel
-      centralSpireGroup.position.y = globalFold * 0.45;
-      centralSpireGroup.rotation.y = twoPiLoop * (1 + globalFold * 2);
-      for (let f = 0; f < spireFins.length; f++) {
-        const fin = spireFins[f];
-        const rad = 0.62 + globalFold * 0.38;
-        fin.mesh.position.set(
-          Math.cos(fin.angle) * rad,
-          1.55 + globalFold * 0.55,
-          Math.sin(fin.angle) * rad
-        );
-      }
-
-      const jewelScale = 0.35 + globalFold * 0.92;
-      innerJewelGroup.scale.setScalar(jewelScale);
-      jewelCore.rotation.y = twoPiLoop * 2;
-      jewelCore.rotation.x = twoPiLoop;
-      jewelWire.rotation.y = -twoPiLoop * 2;
-      jewelWire.rotation.z = twoPiLoop;
-
-      // Core & thruster pulse
-      coreLight.intensity = 1.6 + globalFold * 4.5 + Math.sin(twoPiLoop * 4) * 0.4;
-      thrusterRing1.rotation.z = twoPiLoop * 2;
-      thrusterRing1.scale.setScalar(1 - globalFold * 0.35);
-      thrusterRing2.rotation.z = -twoPiLoop * 1;
-      thrusterRing2.scale.setScalar(1 - globalFold * 0.48);
-      reactorCoreBottom.rotation.y = twoPiLoop * 3;
-      coneMat.opacity = 0.15 * (1 - globalFold * 0.7);
-
-      // 6. Buildings: lift, tilt, spiral, and interlock into 3D crystal polyhedron
-      for (let i = 0; i < buildings.length; i++) {
-        const b = buildings[i];
-        const f = computeFoldFactor(t, b.stagger);
-
-        tmpPos.lerpVectors(b.homePos, b.foldPos, f);
-        // Parabolic radial lift arc during mid-transition
-        const arcLift = Math.sin(f * Math.PI) * 1.15;
-        tmpPos.y += arcLift;
-
-        // Subtle orbital swirl during the fold motion
-        const swirl = Math.sin(f * Math.PI) * 0.55 * b.swirlDir;
-        const cosS = Math.cos(swirl);
-        const sinS = Math.sin(swirl);
-        const rx = tmpPos.x * cosS - tmpPos.z * sinS;
-        const rz = tmpPos.x * sinS + tmpPos.z * cosS;
-        tmpPos.x = rx;
-        tmpPos.z = rz;
-
-        tmpQuat.slerpQuaternions(b.homeQuat, b.foldQuat, f);
-        swirlQuat.setFromAxisAngle(swirlAxis, swirl);
-        tmpQuat.premultiply(swirlQuat);
-
-        b.mesh.position.copy(tmpPos);
-        b.mesh.quaternion.copy(tmpQuat);
-        b.mesh.scale.setScalar(THREE.MathUtils.lerp(1.0, b.foldScale, f));
-      }
-
-      // 7. Bend Radial Roads into geodesic ribs & tilt Ring Roads into astrolabe rings
-      const roadFold = computeFoldFactor(t, 0.08);
-      updateRadialRoadsGeometry(roadFold);
-
-      for (let i = 0; i < ringArcs.length; i++) {
-        const ra = ringArcs[i];
-        ra.pivot.rotation.y = ra.baseAngle + roadFold * (ra.rIdx === 0 ? 1 : -1) * Math.PI * 0.5;
-        ra.mesh.position.y = THREE.MathUtils.lerp(0.03, ra.yFold, roadFold);
-        ra.mesh.scale.setScalar(THREE.MathUtils.lerp(1.0, ra.scaleTarget, roadFold));
-        ra.mesh.rotation.z = roadFold * 0.72 * ra.tiltDir;
-        ra.mesh.rotation.x = roadFold * 0.45 * ra.tiltDir;
-      }
-
-      // 8. Traffic / Data Drones: cruise roads -> ascend into orbital rings around crystal
-      for (let i = 0; i < drones.length; i++) {
-        const d = drones[i];
-        const ang = d.phase + twoPiLoop * d.cyclesPerLoop;
-        const r = THREE.MathUtils.lerp(d.ringR + d.laneOffset, 3.25 + (i % 3) * 0.35, globalFold);
-        const yOrbit = CORE_CENTER_Y + Math.sin(ang * 2) * (0.95 * globalFold);
-        const y = THREE.MathUtils.lerp(0.09, yOrbit, globalFold);
-
-        d.mesh.position.set(Math.cos(ang) * r, y, Math.sin(ang) * r);
-        d.mesh.rotation.y = -ang + Math.PI * 0.5;
-        d.mesh.rotation.z = globalFold * d.orbitTilt;
-      }
-
-      // 9. Render frame with selective bloom
-      composer.render();
+      updateSceneAtTime(videoTime);
+      updateContinuousAudio(videoTime, isPlaying && !scrubbing);
+      renderer.render(scene, camera);
     }
 
     requestAnimationFrame(animate);

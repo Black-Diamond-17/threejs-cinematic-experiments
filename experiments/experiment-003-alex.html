@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>Human Theory — Alex / Experiment 003</title>
+<style>
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#d7d2c7;font-family:Georgia,serif}
+  #stage{position:fixed;inset:0}
+  #label{position:fixed;left:5.5%;top:5%;color:#343a38;pointer-events:none;letter-spacing:.22em;font:11px/1.4 Arial,sans-serif;text-transform:uppercase;opacity:.82}
+  #label strong{display:block;font:24px/1.1 Georgia,serif;letter-spacing:.02em;text-transform:none;margin-top:7px;font-weight:normal}
+  #caption{position:fixed;left:5.5%;bottom:6%;color:#343a38;pointer-events:none;font:12px/1.5 Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.72}
+  #loading{position:fixed;inset:0;display:grid;place-items:center;color:#343a38;font:12px Arial,sans-serif;letter-spacing:.15em}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="label">Human Theory<strong>Mind beyond noise.</strong></div>
+<div id="caption">Experiment 003 &nbsp;·&nbsp; A walk through the quiet</div>
+<div id="loading">BUILDING THE WORLD…</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const stage=document.getElementById('stage');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color('#d7d2c7');
+scene.fog=new THREE.Fog('#d7d2c7',18,48);
+const camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,100);
+camera.position.set(7.4,5.2,12.8);
+camera.lookAt(0,2.3,0);
+const renderer=new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.05;
+stage.appendChild(renderer.domElement);
+
+const mat=(color,roughness=.86)=>new THREE.MeshStandardMaterial({color,roughness});
+const stone=mat('#bcb8ad'), paleStone=mat('#d0cabc'), darkStone=mat('#777c78'), glass=mat('#82979a',.42), glassDark=mat('#62777b',.5), green=mat('#667957'), leaf2=mat('#87946a'), trunk=mat('#665347'), sweater=mat('#343b3d'), sweaterLight=mat('#485052'), shirt=mat('#e6e1d5'), skin=mat('#89563f'), skinLight=mat('#a66f53'), hair=mat('#211e1d'), pants=mat('#202b3a'), shoe=mat('#7e3f3b'), sole=mat('#d9d2c4');
+scene.add(new THREE.HemisphereLight('#f7f0df','#77766e',2.0));
+const sun=new THREE.DirectionalLight('#fff0d5',2.35);sun.position.set(-7,12,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-14;sun.shadow.camera.right=14;sun.shadow.camera.top=14;sun.shadow.camera.bottom=-14;scene.add(sun);
+const fill=new THREE.DirectionalLight('#b8c8c5',.55);fill.position.set(8,5,-8);scene.add(fill);
+
+function box(parent,w,h,d,material,x,y,z,cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;parent.add(m);return m;}
+function sphere(parent,r,material,x,y,z,sx=1,sy=1,sz=1,seg=16){const m=new THREE.Mesh(new THREE.SphereGeometry(r,seg,Math.max(8,seg/2)),material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+function cylinder(parent,rt,rb,h,material,x,y,z,segments=12){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+
+// Courtyard base and restrained paving.
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(70,70),mat('#c8c3b7'));ground.rotation.x=-Math.PI/2;ground.position.y=-.03;ground.receiveShadow=true;scene.add(ground);
+const plaza=new THREE.Mesh(new THREE.CircleGeometry(6.3,64),paleStone);plaza.rotation.x=-Math.PI/2;plaza.position.y=.005;plaza.receiveShadow=true;scene.add(plaza);
+for(let r of [2.1,3.25,4.5,5.65]){const ring=new THREE.Mesh(new THREE.RingGeometry(r-.025,r+.025,80),mat('#a9a69d'));ring.rotation.x=-Math.PI/2;ring.position.y=.018;scene.add(ring);}
+for(let i=-5;i<=5;i++){box(scene,.018,.012,11,mat('#aaa69c'),i*1.05,.025,0,false);}
+for(let i=-5;i<=5;i++){box(scene,11,.012,.018,mat('#aaa69c'),0,.026,i*1.05,false);}
+
+// Architectural frame: simple glass/concrete blocks, deliberately low-detail.
+function building(x,z,w,d,h){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,w,h,d,stone,0,h/2,0);box(g,w+.12,.22,d+.12,darkStone,0,.11,0);for(let y=1.0;y<h-.35;y+=1.12){box(g,w*.91,.045,d+.025,darkStone,0,y,0,false);for(let xx=-w/2+.48;xx<w/2-.2;xx+=.92){box(g,.055,.78,.035,glassDark,xx,y+.42,d/2+.018,false);box(g,.055,.78,.035,glassDark,xx,y+.42,-d/2-.018,false);}}box(g,w+.4,.18,d+.4,paleStone,0,h,0);return g;}
+building(-8,-3,4.5,4,10);building(-8,4,4.5,4,8);building(8,-3,4.5,4,11);building(8,4,4.5,4,8.5);
+for(let i=0;i<5;i++){let x=-10+i*5;let b=box(scene,3.3,5+(i%2)*2,3,glassDark,x,2.5+(i%2),-12);b.material=glass;}
+box(scene,17,.28,.65,paleStone,0,4.8,-4.7);for(let x=-8;x<=8;x+=4)box(scene,.16,1.15,.18,darkStone,x,4.2,-4.7);
+
+// Tree, with a clear trunk and clustered muted foliage.
+cylinder(scene,.18,.34,3.7,trunk,0,1.85,-1.3,10);
+for(let i=0;i<7;i++){let a=i*Math.PI*2/7;let branch=cylinder(scene,.065,.12,1.8,trunk,Math.cos(a)*.35,3.15,-1.3+Math.sin(a)*.35,8);branch.rotation.z=Math.cos(a)*-.48;branch.rotation.x=Math.sin(a)*.48;}
+const foliage=new THREE.Group();foliage.position.set(0,4.25,-1.3);scene.add(foliage);
+for(let i=0;i<22;i++){let a=i*2.399;let rr=.25+((i*7)%11)/11*1.35;let y=((i*13)%9)/9*1.45-.55;sphere(foliage,.72,i%3===0?leaf2:green,Math.cos(a)*rr,y,Math.sin(a)*rr,1.15,.9,1.05,12);}
+
+// Benches at the edge of the plaza.
+function bench(x,z,rot=0){const g=new THREE.Group();g.position.set(x,.1,z);g.rotation.y=rot;scene.add(g);box(g,1.7,.12,.48,mat('#8a6b50'),0,.62,0);box(g,1.7,.12,.12,mat('#8a6b50'),0,.92,-.18);for(let xx of [-.62,.62])box(g,.1,.62,.1,darkStone,xx,.31,0);}
+bench(-4.5,1.5,.25);bench(4.4,1.7,-.25);bench(-4.2,-5,.1);bench(4.1,-5,-.1);
+
+// Alex: original stylized 3D character, built from simple sculptural forms.
+const alex=new THREE.Group();alex.position.set(0,0,3.35);scene.add(alex);
+const body=new THREE.Group();alex.add(body);
+const legPivots=[];
+for(const side of [-1,1]){
+ const pivot=new THREE.Group();pivot.position.set(side*.23,1.88,0);body.add(pivot);legPivots.push(pivot);
+ box(pivot,.34,1.52,.43,pants,0,-.70,0);
+ box(pivot,.35,.18,.44,mat('#293648'),0,-1.45,0);
+ const foot=box(pivot,.48,.22,.78,shoe,side*.02,-1.72,.12);foot.rotation.x=-.04;
+ box(pivot,.5,.075,.8,sole,side*.02,-1.825,.12);
+ box(pivot,.17,.035,.22,shirt,side*.02,-1.595,.18,false);
+}
+// Sweater torso, collar and shirt.
+const torso=new THREE.Mesh(new THREE.BoxGeometry(.98,1.22,.52,1,1,1),sweater);torso.position.set(0,2.45,0);torso.castShadow=true;body.add(torso);
+box(body,1.0,.12,.54,sweaterLight,0,1.86,0);
+for(let x=-.38;x<=.38;x+=.095)box(body,.018,.85,.012,sweaterLight,x,2.45,.267,false);
+box(body,.48,.16,.38,shirt,0,3.12,0);
+const collarL=new THREE.Mesh(new THREE.BoxGeometry(.22,.24,.08),shirt);collarL.position.set(-.15,3.05,.22);collarL.rotation.z=-.28;body.add(collarL);
+const collarR=collarL.clone();collarR.position.x=.15;collarR.rotation.z=.28;body.add(collarR);
+cylinder(body,.12,.12,.23,skin,0,3.24,0,12);
+const armPivots=[];
+for(const side of [-1,1]){
+ const pivot=new THREE.Group();pivot.position.set(side*.48,2.95,0);body.add(pivot);armPivots.push(pivot);
+ const upper=cylinder(pivot,.14,.18,.72,sweater,side*.12,-.36,0,10);upper.rotation.z=side*-.10;
+ const lower=cylinder(pivot,.13,.15,.65,sweater,side*.18,-1.00,.02,10);lower.rotation.z=side*.08;
+ cylinder(pivot,.145,.145,.12,sweaterLight,side*.18,-1.33,.02,10);
+ sphere(pivot,.145,skin,side*.18,-1.48,.04,.85,1.15,.7,12);
+}
+// Head, ears, hair silhouette.
+sphere(body,.43,skin,0,3.72,.015,.82,1.08,.78,20);
+sphere(body,.075,skinLight,-.36,3.7,.02,1,.9,.7,12);sphere(body,.075,skinLight,.36,3.7,.02,1,.9,.7,12);
+sphere(body,.47,hair,0,4.08,-.015,1.02,.82,.9,18);
+for(let i=0;i<24;i++){let a=i*2.399;let y=((i*7)%9)/9*.48-.18;let rr=.34+((i*5)%7)/7*.12;sphere(body,.115,hair,Math.cos(a)*rr,4.12+y,Math.sin(a)*rr-.015,1,1,1,8);}
+for(const side of [-1,1]){
+ box(body,.17,.045,.035,hair,side*.16,3.87,.35,false).rotation.z=side*.08;
+ sphere(body,.09,shirt,side*.155,3.79,.365,1,.72,.22,12);
+ sphere(body,.047,mat('#342a25'),side*.155,3.79,.39,1,.9,.35,12);
+ sphere(body,.018,shirt,side*.17,3.81,.405,1,1,.5,8);
+}
+const nose=new THREE.Mesh(new THREE.ConeGeometry(.075,.19,8),skinLight);nose.position.set(0,3.69,.4);nose.rotation.x=Math.PI/2;body.add(nose);
+box(body,.18,.025,.025,mat('#5e382f'),0,3.57,.375,false);
+box(body,.1,.035,.012,mat('#62696a'),.28,2.52,.273,false);
+
+// Planting bed around the tree.
+const bed=new THREE.Mesh(new THREE.RingGeometry(1.05,1.22,48),darkStone);bed.rotation.x=-Math.PI/2;bed.position.set(0,.04,-1.3);scene.add(bed);
+const soil=new THREE.Mesh(new THREE.CircleGeometry(1.05,48),mat('#777b5d'));soil.rotation.x=-Math.PI/2;soil.position.set(0,.035,-1.3);scene.add(soil);
+
+// Distant human silhouettes.
+function distantPerson(x,z,scale=1){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);scene.add(g);cylinder(g,.16,.22,1.05,mat('#555c5b'),0,1.05,0,8);sphere(g,.16,skin,0,1.72,0,1,1.1,1,10);cylinder(g,.09,.09,.28,hair,0,1.86,0,8);for(let s of [-1,1]){cylinder(g,.055,.07,.75,mat('#555c5b'),s*.2,.95,0,8);cylinder(g,.07,.09,.8,pants,s*.1,.4,0,8);}}
+distantPerson(-2.3,-3.7,.7);distantPerson(2.1,-3.4,.72);
+
+// 30-second quiet character study: Alex crosses the courtyard, pauses at the tree,
+// looks up, then turns back toward the viewer. This is intentionally restrained.
+const clock=new THREE.Clock();
+const duration=30;
+function smooth(a,b,x){const q=Math.max(0,Math.min(1,(x-a)/(b-a)));return q*q*(3-2*q);}
+function animate(){
+ requestAnimationFrame(animate);
+ const t=clock.getElapsedTime()%duration;
+ const walkIn=smooth(3,13,t), walkOut=smooth(22,29,t);
+ alex.position.z=3.35-2.25*walkIn+2.25*walkOut;
+ const walking=(t>3&&t<13)||(t>22&&t<29);
+ const stride=walking?Math.sin(t*7.2):0;
+ legPivots[0].rotation.x=stride*.42;legPivots[1].rotation.x=-stride*.42;
+ armPivots[0].rotation.x=-stride*.24;armPivots[1].rotation.x=stride*.24;
+ body.position.y=Math.sin(t*1.15)*.012+(walking?Math.abs(stride)*.025:0);
+ body.rotation.y=(t>13&&t<22)?-.28*smooth(13,15,t):0;
+ if(t>=22)body.rotation.y=-.28*(1-smooth(22,29,t));
+ body.rotation.x=walking?-.035:0;
+ camera.position.x=7.4+Math.sin(t*.12)*.18;
+ camera.lookAt(0,2.2,-.15);
+ renderer.render(scene,camera);
+}
+animate();document.getElementById('loading').remove();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));});
+</script>
+</body>
+</html>

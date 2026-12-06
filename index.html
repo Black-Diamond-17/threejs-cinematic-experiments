@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Experiment 002 — The Two-Minute Cinematic World</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #020308;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    /* 9:16 vertical stage centered on landscape screens, full-bleed on tall phones */
+    #stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #03050d;
+      box-shadow: 0 0 80px rgba(15, 35, 80, 0.45);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+
+  <!-- Three.js ESM Import Map via jsDelivr -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.173.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.173.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="stage"></div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+    // =========================================================================
+    // 1. CONFIGURATION & TIMING CONSTANTS (120-SECOND CINEMATIC LOOP)
+    // =========================================================================
+    const LOOP_DURATION = 120.0; // Total cinematic duration in seconds
+    const SECTORS = 8;          // 8-fold radial symmetry for platform & crystal fold
+    const PLATFORM_INNER_R = 1.38;
+    const PLATFORM_OUTER_R = 6.25;
+    const CORE_CENTER_Y = 2.35; // Center height of the folded geometric structure
+
+    const stage = document.getElementById('stage');
+
+    // =========================================================================
+    // 2. RENDERER, SCENE, CAMERA & POST-PROCESSING SETUP
+    // =========================================================================
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+      alpha: false
+    });
+    // Cap pixel ratio for crisp visuals + smooth 60fps on smartphones
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.6 : 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+    stage.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x040816, 0.011);
+
+    // 50 deg vertical FOV gives ideal 9:16 framing for both wide city & close crystal
+    const camera = new THREE.PerspectiveCamera(50, 9 / 16, 0.25, 160);
+
+    // Post-processing pipeline: Render -> Soft Selective Bloom -> ToneMapped Output
+    const composer = new EffectComposer(renderer);
+    const renderPass = new RenderPass(scene, camera);
+    composer.addPass(renderPass);
+
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(360, 640),
+      0.56, // Bloom strength
+      0.48, // Bloom radius
+      0.74  // Threshold so only emissive lights & specular highlights glow
+    );
+    composer.addPass(bloomPass);
+
+    const outputPass = new OutputPass();
+    composer.addPass(outputPass);
+
+    // Responsive 9:16 sizing handler
+    function updateLayoutAndSize() {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const screenAspect = vw / vh;
+
+      let targetW, targetH;
+      if (screenAspect <= 0.64) {
+        // Tall portrait device (smartphones): fill edge-to-edge cleanly
+        targetW = vw;
+        targetH = vh;
+      } else {
+        // Landscape/desktop: lock stage to crisp 9:16 vertical composition
+        targetH = vh;
+        targetW = Math.floor(vh * (9 / 16));
+        if (targetW > vw) {
+          targetW = vw;
+          targetH = Math.floor(vw * (16 / 9));
+        }
+      }
+
+      stage.style.width = `${targetW}px`;
+      stage.style.height = `${targetH}px`;
+
+      camera.aspect = targetW / targetH;
+      camera.updateProjectionMatrix();
+
+      renderer.setSize(targetW, targetH, false);
+      composer.setSize(targetW, targetH);
+      bloomPass.resolution.set(
+        Math.max(1, Math.floor(targetW * 0.5)),
+        Math.max(1, Math.floor(targetH * 0.5))
+      );
+    }
+    window.addEventListener('resize', updateLayoutAndSize);
+    updateLayoutAndSize();
+
+    // =========================================================================
+    // 3. CINEMATIC LIGHTING
+    // =========================================================================
+    const hemiLight = new THREE.HemisphereLight(0x8bb8ff, 0x160f29, 0.85);
+    scene.add(hemiLight);
+
+    // Warm golden key light casting crisp miniature architectural shadows
+    const keyLight = new THREE.DirectionalLight(0xffe4c4, 2.5);
+    keyLight.position.set(12, 21, 13);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(isMobile ? 1024 : 1536, isMobile ? 1024 : 1536);
+    keyLight.shadow.camera.near = 4;
+    keyLight.shadow.camera.far = 48;
+    const d = 9.5;
+    keyLight.shadow.camera.left = -d;
+    keyLight.shadow.camera.right = d;
+    keyLight.shadow.camera.top = d;
+    keyLight.shadow.camera.bottom = -d;
+    keyLight.shadow.bias = -0.0004;
+    keyLight.shadow.normalBias = 0.02;
+    scene.add(keyLight);
+
+    // Cool cyan rim light for dramatic silhouette separation
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.9);
+    rimLight.position.set(-14, 9, -13);
+    scene.add(rimLight);
+
+    // Dynamic core point light inside the city / folded geometric jewel
+    const coreLight = new THREE.PointLight(0x38bdf8, 2.5, 18, 1.5);
+    coreLight.position.set(0, CORE_CENTER_Y, 0);
+    scene.add(coreLight);
+
+    // Warm anti-gravity thruster bounce light underneath the platform
+    const underLight = new THREE.PointLight(0xf59e0b, 2.2, 14, 1.7);
+    underLight.position.set(0, -1.6, 0);
+    scene.add(underLight);
+
+    // =========================================================================
+    // 4. PROCEDURAL TEXTURES (ZERO EXTERNAL ASSETS REQUIRED)
+    // =========================================================================
+    const maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+
+    // Deterministic pseudo-random helper so city always builds cleanly
+    let seed = 1337;
+    function rand() {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    }
+
+    function createFacadeMaps(primaryHex, secondaryHex, density = 0.52) {
+      const w = 256, h = 512;
+      const colorCanvas = document.createElement('canvas');
+      colorCanvas.width = w; colorCanvas.height = h;
+      const cCtx = colorCanvas.getContext('2d');
+
+      const emitCanvas = document.createElement('canvas');
+      emitCanvas.width = w; emitCanvas.height = h;
+      const eCtx = emitCanvas.getContext('2d');
+
+      // Dark architectural metal/glass base
+      cCtx.fillStyle = '#12192b';
+      cCtx.fillRect(0, 0, w, h);
+      eCtx.fillStyle = '#000000';
+      eCtx.fillRect(0, 0, w, h);
+
+      const cols = 8;
+      const rows = 24;
+      const padX = 5;
+      const padY = 4;
+      const cellW = w / cols;
+      const cellH = h / rows;
+
+      for (let r = 0; r < rows; r++) {
+        // Mechanical floor dark bands every 8 stories
+        const isMechBand = (r % 8 === 0);
+        for (let c = 0; c < cols; c++) {
+          const x = c * cellW + padX;
+          const y = r * cellH + padY;
+          const ww = cellW - padX * 2;
+          const wh = cellH - padY * 2;
+
+          if (isMechBand) {
+            cCtx.fillStyle = '#0c111e';
+            cCtx.fillRect(x, y, ww, wh);
+            if (c % 2 === 0) {
+              eCtx.fillStyle = primaryHex;
+              eCtx.globalAlpha = 0.25;
+              eCtx.fillRect(x, y + wh * 0.35, ww, wh * 0.3);
+              eCtx.globalAlpha = 1.0;
+            }
+            continue;
+          }
+
+          const roll = rand();
+          if (roll < density) {
+            const isSecondary = rand() < 0.35;
+            const winColor = isSecondary ? secondaryHex : primaryHex;
+            const brightness = 0.55 + rand() * 0.45;
+            cCtx.fillStyle = winColor;
+            cCtx.fillRect(x, y, ww, wh);
+
+            eCtx.fillStyle = winColor;
+            eCtx.globalAlpha = brightness;
+            eCtx.fillRect(x, y, ww, wh);
+            eCtx.globalAlpha = 1.0;
+          } else {
+            // Reflective dark glass pane
+            cCtx.fillStyle = '#1b2640';
+            cCtx.fillRect(x, y, ww, wh);
+          }
+        }
+      }
+
+      // Vertical architectural mullions
+      cCtx.fillStyle = '#0b101c';
+      for (let c = 0; c <= cols; c++) {
+        cCtx.fillRect(c * cellW - 1.5, 0, 3, h);
+      }
+
+      const map = new THREE.CanvasTexture(colorCanvas);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.anisotropy = maxAniso;
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+
+      const emissiveMap = new THREE.CanvasTexture(emitCanvas);
+      emissiveMap.colorSpace = THREE.SRGBColorSpace;
+      emissiveMap.anisotropy = maxAniso;
+      emissiveMap.wrapS = emissiveMap.wrapT = THREE.RepeatWrapping;
+
+      return { map, emissiveMap };
+    }
+
+    function createRoadTextures() {
+      const w = 128, h = 512;
+      const cCanvas = document.createElement('canvas');
+      cCanvas.width = w; cCanvas.height = h;
+      const cCtx = cCanvas.getContext('2d');
+
+      const eCanvas = document.createElement('canvas');
+      eCanvas.width = w; eCanvas.height = h;
+      const eCtx = eCanvas.getContext('2d');
+
+      // Deep basalt road surface
+      cCtx.fillStyle = '#0e1320';
+      cCtx.fillRect(0, 0, w, h);
+      eCtx.fillStyle = '#000000';
+      eCtx.fillRect(0, 0, w, h);
+
+      // Glowing cyan outer rail lines
+      cCtx.fillStyle = '#38bdf8';
+      cCtx.fillRect(4, 0, 5, h);
+      cCtx.fillRect(w - 9, 0, 5, h);
+      eCtx.fillStyle = '#38bdf8';
+      eCtx.fillRect(4, 0, 5, h);
+      eCtx.fillRect(w - 9, 0, 5, h);
+
+      // Warm gold dashed center energy conduit
+      for (let y = 0; y < h; y += 48) {
+        cCtx.fillStyle = '#fbbf24';
+        cCtx.fillRect(w * 0.5 - 3, y + 6, 6, 26);
+        eCtx.fillStyle = '#fbbf24';
+        eCtx.fillRect(w * 0.5 - 3, y + 6, 6, 26);
+      }
+
+      const map = new THREE.CanvasTexture(cCanvas);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      map.anisotropy = maxAniso;
+
+      const emissiveMap = new THREE.CanvasTexture(eCanvas);
+      emissiveMap.colorSpace = THREE.SRGBColorSpace;
+      emissiveMap.wrapS = emissiveMap.wrapT = THREE.RepeatWrapping;
+      emissiveMap.anisotropy = maxAniso;
+
+      return { map, emissiveMap };
+    }
+
+    function createRadialGlowTexture(innerColor, midColor) {
+      const s = 128;
+      const canvas = document.createElement('canvas');
+      canvas.width = s; canvas.height = s;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+      grad.addColorStop(0, innerColor);
+      grad.addColorStop(0.35, midColor);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, s, s);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    // Shared materials library
+    const facadeA = createFacadeMaps('#38bdf8', '#fde68a', 0.54);
+    const facadeB = createFacadeMaps('#fbbf24', '#7dd3fc', 0.50);
+    const facadeC = createFacadeMaps('#f472b6', '#38bdf8', 0.48);
+    const roadTex = createRoadTextures();
+    const glowTexCyan = createRadialGlowTexture('rgba(125,211,252,1)', 'rgba(56,189,248,0.28)');
+    const glowTexGold = createRadialGlowTexture('rgba(253,230,138,1)', 'rgba(245,158,11,0.28)');
+
+    const matDeck = new THREE.MeshStandardMaterial({
+      color: 0x161f33,
+      roughness: 0.42,
+      metalness: 0.65
+    });
+
+    const matGoldTrim = new THREE.MeshStandardMaterial({
+      color: 0xe6b97a,
+      roughness: 0.25,
+      metalness: 0.88,
+      emissive: 0x452708,
+      emissiveIntensity: 0.35
+    });
+
+    const matObsidian = new THREE.MeshStandardMaterial({
+      color: 0x111726,
+      roughness: 0.35,
+      metalness: 0.72
+    });
+
+    const matCyanGlow = new THREE.MeshStandardMaterial({
+      color: 0x7dd3fc,
+      emissive: 0x38bdf8,
+      emissiveIntensity: 2.2,
+      roughness: 0.2
+    });
+
+    const matGoldGlow = new THREE.MeshStandardMaterial({
+      color: 0xfde68a,
+      emissive: 0xf59e0b,
+      emissiveIntensity: 2.1,
+      roughness: 0.2
+    });
+
+    const facadeMaterials = [
+      new THREE.MeshStandardMaterial({
+        map: facadeA.map,
+        emissiveMap: facadeA.emissiveMap,
+        emissive: 0xffffff,
+        emissiveIntensity: 1.45,
+        roughness: 0.28,
+        metalness: 0.72
+      }),
+      new THREE.MeshStandardMaterial({
+        map: facadeB.map,
+        emissiveMap: facadeB.emissiveMap,
+        emissive: 0xffffff,
+        emissiveIntensity: 1.45,
+        roughness: 0.30,
+        metalness: 0.70
+      }),
+      new THREE.MeshStandardMaterial({
+        map: facadeC.map,
+        emissiveMap: facadeC.emissiveMap,
+        emissive: 0xffffff,
+        emissiveIntensity: 1.35,
+        roughness: 0.26,
+        metalness: 0.75
+      })
+    ];
+
+    const matRoad = new THREE.MeshStandardMaterial({
+      map: roadTex.map,
+      emissiveMap: roadTex.emissiveMap,
+      emissive: 0xffffff,
+      emissiveIntensity: 1.5,
+      roughness: 0.48,
+      metalness: 0.4,
+      side: THREE.DoubleSide
+    });
+
+    const matTreeTrunk = new THREE.MeshStandardMaterial({
+      color: 0x3b2f2f,
+      roughness: 0.85,
+      metalness: 0.1
+    });
+
+    const matTreeFoliage = new THREE.MeshStandardMaterial({
+      color: 0x10b981,
+      emissive: 0x059669,
+      emissiveIntensity: 0.45,
+      roughness: 0.45,
+      metalness: 0.15,
+      flatShading: true
+    });
+
+    // =========================================================================
+    // 5. SPACE ENVIRONMENT: GRADIENT DOME, STARS & FLOATING PARTICLES
+    // =========================================================================
+    // Cosmic backdrop dome with custom vertical nebula gradient shader
+    const skyGeo = new THREE.SphereGeometry(95, 32, 24);
+    const skyMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      uniforms: {
+        uTime: { value: 0 }
+      },
+      vertexShader: `
+        varying vec3 vWorldPos;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        varying vec3 vWorldPos;
+        uniform float uTime;
+        void main() {
+          vec3 dir = normalize(vWorldPos);
+          float h = dir.y * 0.5 + 0.5;
+          vec3 deepVoid = vec3(0.012, 0.018, 0.045);
+          vec3 horizonGlow = vec3(0.045, 0.078, 0.185);
+          vec3 violetTint = vec3(0.075, 0.035, 0.140);
+
+          float band = exp(-pow((h - 0.46) * 3.6, 2.0));
+          float swirl = sin(dir.x * 3.0 + dir.z * 2.5 + uTime * 0.418879) * 0.5 + 0.5;
+          vec3 col = mix(deepVoid, horizonGlow, band * 0.78);
+          col = mix(col, violetTint, band * swirl * 0.35);
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
+    });
+    scene.add(new THREE.Mesh(skyGeo, skyMat));
+
+    // Distant multi-colored starfield
+    const STAR_COUNT = isMobile ? 900 : 1400;
+    const starPositions = new Float32Array(STAR_COUNT * 3);
+    const starColors = new Float32Array(STAR_COUNT * 3);
+    const starPalette = [
+      new THREE.Color(0xffffff),
+      new THREE.Color(0x93c5fd),
+      new THREE.Color(0xfde68a),
+      new THREE.Color(0xc4b5fd)
+    ];
+
+    for (let i = 0; i < STAR_COUNT; i++) {
+      const r = 34 + rand() * 52;
+      const theta = rand() * Math.PI * 2;
+      const phi = Math.acos(2 * rand() - 1);
+      starPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      starPositions[i * 3 + 1] = r * Math.cos(phi);
+      starPositions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+
+      const col = starPalette[Math.floor(rand() * starPalette.length)];
+      const dim = 0.55 + rand() * 0.45;
+      starColors[i * 3] = col.r * dim;
+      starColors[i * 3 + 1] = col.g * dim;
+      starColors[i * 3 + 2] = col.b * dim;
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    starGeo.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
+    const starMat = new THREE.PointsMaterial({
+      size: 0.24,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.88,
+      depthWrite: false
+    });
+    const starField = new THREE.Points(starGeo, starMat);
+    scene.add(starField);
+
+    // Closer floating luminous bokeh dust motes orbiting the city
+    const DUST_COUNT = isMobile ? 120 : 180;
+    const dustPositions = new Float32Array(DUST_COUNT * 3);
+    const dustData = [];
+    for (let i = 0; i < DUST_COUNT; i++) {
+      const radius = 5.5 + rand() * 10.5;
+      const angle = rand() * Math.PI * 2;
+      const y = -4.5 + rand() * 12.5;
+      dustData.push({
+        radius,
+        angle,
+        y,
+        bobAmp: 0.25 + rand() * 0.55,
+        bobFreq: 1 + Math.floor(rand() * 2), // Integer cycles per 15s loop
+        dir: rand() > 0.5 ? 1 : -1
+      });
+      dustPositions[i * 3] = Math.cos(angle) * radius;
+      dustPositions[i * 3 + 1] = y;
+      dustPositions[i * 3 + 2] = Math.sin(angle) * radius;
+    }
+    const dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+    const dustMat = new THREE.PointsMaterial({
+      size: 0.38,
+      map: glowTexCyan,
+      transparent: true,
+      opacity: 0.65,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const dustPoints = new THREE.Points(dustGeo, dustMat);
+    scene.add(dustPoints);
+
+    // Subtle atmospheric backlight halo behind the floating city
+    const backdropHalo = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: glowTexCyan,
+        color: 0x1d4ed8,
+        transparent: true,
+        opacity: 0.26,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    backdropHalo.position.set(0, 1.5, 0);
+    backdropHalo.scale.set(22, 22, 1);
+    scene.add(backdropHalo);
+
+    // =========================================================================
+    // 6. ROOT CITY GROUP & FLOATING PLATFORM
+    // =========================================================================
+    const cityRoot = new THREE.Group();
+    scene.add(cityRoot);
+
+    // Central anti-gravity hub & underside reactor rings
+    const hubGroup = new THREE.Group();
+    cityRoot.add(hubGroup);
+
+    const centralPlaza = new THREE.Mesh(
+      new THREE.CylinderGeometry(PLATFORM_INNER_R + 0.08, PLATFORM_INNER_R * 0.85, 0.36, 32),
+      matDeck
+    );
+    centralPlaza.position.y = -0.18;
+    centralPlaza.receiveShadow = true;
+    centralPlaza.castShadow = true;
+    hubGroup.add(centralPlaza);
+
+    const plazaRimRing = new THREE.Mesh(
+      new THREE.TorusGeometry(PLATFORM_INNER_R + 0.04, 0.045, 10, 48),
+      matGoldTrim
+    );
+    plazaRimRing.rotation.x = Math.PI / 2;
+    plazaRimRing.position.y = 0.01;
+    hubGroup.add(plazaRimRing);
+
+    const reactorCoreBottom = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.85, 0),
+      matCyanGlow
+    );
+    reactorCoreBottom.position.y = -0.88;
+    reactorCoreBottom.scale.set(1.1, 0.75, 1.1);
+    hubGroup.add(reactorCoreBottom);
+
+    const thrusterRing1 = new THREE.Mesh(
+      new THREE.TorusGeometry(2.3, 0.055, 10, 48),
+      matCyanGlow
+    );
+    thrusterRing1.rotation.x = Math.PI / 2;
+    thrusterRing1.position.y = -0.58;
+    hubGroup.add(thrusterRing1);
+
+    const thrusterRing2 = new THREE.Mesh(
+      new THREE.TorusGeometry(3.8, 0.04, 10, 64),
+      matGoldGlow
+    );
+    thrusterRing2.rotation.x = Math.PI / 2;
+    thrusterRing2.position.y = -0.45;
+    hubGroup.add(thrusterRing2);
+
+    // Soft downward anti-gravity light cone under the platform
+    const coneMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.14,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const underCone = new THREE.Mesh(
+      new THREE.ConeGeometry(2.6, 3.4, 32, 1, true),
+      coneMat
+    );
+    underCone.position.y = -2.35;
+    hubGroup.add(underCone);
+
+    // =========================================================================
+    // 7. 8 HINGED PLATFORM SECTORS + OUTER LOTUS PETALS + TREES + STREETLIGHTS
+    // =========================================================================
+    const sectorPivotGroups = [];
+    const outerPetalGroups = [];
+    const dynamicPropsOnSectors = []; // Trees & streetlights that tuck slightly on fold
+
+    // Helper: create a beveled wedge geometry spanning [-halfAngle, +halfAngle]
+    // starting at x = 0 (hinge radius) out to x = length
+    function createWedgeGeometry(innerR, outerR, thickness, halfAngle) {
+      const length = outerR - innerR;
+      const shape = new THREE.Shape();
+      const wInner = Math.tan(halfAngle) * innerR;
+      const wOuter = Math.tan(halfAngle) * outerR;
+      shape.moveTo(0, -wInner);
+      shape.lineTo(length, -wOuter);
+      shape.lineTo(length, wOuter);
+      shape.lineTo(0, wInner);
+      shape.closePath();
+
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth: thickness,
+        bevelEnabled: true,
+        bevelThickness: 0.04,
+        bevelSize: 0.03,
+        bevelSegments: 2
+      });
+      // Orient so X = radial outward, Y = vertical thickness, Z = tangent width
+      geo.rotateX(-Math.PI / 2);
+      geo.translate(0, -thickness, 0);
+      return geo;
+    }
+
+    const wedgeGeo = createWedgeGeometry(PLATFORM_INNER_R, PLATFORM_OUTER_R, 0.24, Math.PI / SECTORS - 0.014);
+    const petalGeo = createWedgeGeometry(PLATFORM_OUTER_R, PLATFORM_OUTER_R + 0.92, 0.14, Math.PI / SECTORS - 0.045);
+
+    // Shared tree & streetlight geometries
+    const trunkGeo = new THREE.CylinderGeometry(0.025, 0.045, 0.24, 6);
+    const canopyGeo1 = new THREE.IcosahedronGeometry(0.16, 0);
+    const canopyGeo2 = new THREE.IcosahedronGeometry(0.11, 0);
+    const poleGeo = new THREE.CylinderGeometry(0.015, 0.022, 0.42, 6);
+    const lampArmGeo = new THREE.BoxGeometry(0.1, 0.018, 0.018);
+    const lampBulbGeo = new THREE.SphereGeometry(0.035, 8, 8);
+
+    function createStylizedTree() {
+      const g = new THREE.Group();
+      const trunk = new THREE.Mesh(trunkGeo, matTreeTrunk);
+      trunk.position.y = 0.12;
+      trunk.castShadow = true;
+      g.add(trunk);
+
+      const c1 = new THREE.Mesh(canopyGeo1, matTreeFoliage);
+      c1.position.y = 0.30;
+      c1.scale.set(1.0, 1.25, 1.0);
+      c1.castShadow = true;
+      g.add(c1);
+
+      const c2 = new THREE.Mesh(canopyGeo2, matTreeFoliage);
+      c2.position.set(0.03, 0.45, -0.02);
+      c2.rotation.y = 0.8;
+      c2.castShadow = true;
+      g.add(c2);
+
+      return g;
+    }
+
+    function createStreetlight(glowTex) {
+      const g = new THREE.Group();
+      const pole = new THREE.Mesh(poleGeo, matObsidian);
+      pole.position.y = 0.21;
+      g.add(pole);
+
+      const arm = new THREE.Mesh(lampArmGeo, matGoldTrim);
+      arm.position.set(0.04, 0.41, 0);
+      g.add(arm);
+
+      const bulb = new THREE.Mesh(lampBulbGeo, matGoldGlow);
+      bulb.position.set(0.085, 0.39, 0);
+      g.add(bulb);
+
+      // Cheap additive light pool on ground instead of costly PointLights
+      const pool = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: glowTex,
+          transparent: true,
+          opacity: 0.42,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        })
+      );
+      pool.position.set(0.06, 0.03, 0);
+      pool.scale.set(0.55, 0.55, 1);
+      g.add(pool);
+
+      return g;
+    }
+
+    const sectorAngleStep = (Math.PI * 2) / SECTORS;
+
+    for (let s = 0; s < SECTORS; s++) {
+      // Offset sector center by half-step so radial roads run cleanly along seams
+      const sectorAngle = s * sectorAngleStep + sectorAngleStep * 0.5;
+
+      const sectorRoot = new THREE.Group();
+      sectorRoot.rotation.y = sectorAngle;
+      cityRoot.add(sectorRoot);
+
+      // Hinge pivot positioned at PLATFORM_INNER_R
+      const pivot = new THREE.Group();
+      pivot.position.set(PLATFORM_INNER_R, 0, 0);
+      sectorRoot.add(pivot);
+      sectorPivotGroups.push(pivot);
+
+      const wedgeMesh = new THREE.Mesh(wedgeGeo, matDeck);
+      wedgeMesh.receiveShadow = true;
+      wedgeMesh.castShadow = true;
+      pivot.add(wedgeMesh);
+
+      // Glowing inlaid energy rib along center of each sector wedge
+      const rib = new THREE.Mesh(
+        new THREE.BoxGeometry(PLATFORM_OUTER_R - PLATFORM_INNER_R - 0.3, 0.025, 0.06),
+        s % 2 === 0 ? matCyanGlow : matGoldTrim
+      );
+      rib.position.set((PLATFORM_OUTER_R - PLATFORM_INNER_R) * 0.5, 0.012, 0);
+      pivot.add(rib);
+
+      // Outer hinged glowing lotus petal
+      const petalPivot = new THREE.Group();
+      petalPivot.position.set(PLATFORM_OUTER_R - PLATFORM_INNER_R, 0, 0);
+      pivot.add(petalPivot);
+      outerPetalGroups.push(petalPivot);
+
+      const petalMesh = new THREE.Mesh(petalGeo, matObsidian);
+      petalMesh.castShadow = true;
+      petalMesh.receiveShadow = true;
+      petalPivot.add(petalMesh);
+
+      const petalTrim = new THREE.Mesh(
+        new THREE.BoxGeometry(0.12, 0.04, 3.9),
+        matCyanGlow
+      );
+      petalTrim.position.set(0.84, -0.02, 0);
+      petalPivot.add(petalTrim);
+
+      // Populate stylized trees & streetlights inside each sector
+      const treePlacements = [
+        { x: 1.05, z: -0.58, scale: 0.95 },
+        { x: 2.35, z: 0.98, scale: 1.1 },
+        { x: 3.15, z: -1.12, scale: 0.9 },
+        { x: 4.15, z: 0.65, scale: 1.05 }
+      ];
+      treePlacements.forEach((tp) => {
+        const tree = createStylizedTree();
+        tree.position.set(tp.x, 0.01, tp.z);
+        tree.rotation.y = rand() * Math.PI * 2;
+        tree.scale.setScalar(tp.scale);
+        pivot.add(tree);
+        dynamicPropsOnSectors.push({ mesh: tree, baseScale: tp.scale });
+      });
+
+      const lightPlacements = [
+        { x: 1.35, z: 0.72, rot: Math.PI },
+        { x: 2.75, z: -1.32, rot: 0 },
+        { x: 3.85, z: 1.48, rot: Math.PI }
+      ];
+      lightPlacements.forEach((lp) => {
+        const sl = createStreetlight(glowTexGold);
+        sl.position.set(lp.x, 0.01, lp.z);
+        sl.rotation.y = lp.rot;
+        pivot.add(sl);
+        dynamicPropsOnSectors.push({ mesh: sl, baseScale: 1.0 });
+      });
+    }
+
+    // =========================================================================
+    // 8. CENTRAL SPIRE + HIDDEN INNER OCTAHEDRAL CORE
+    // =========================================================================
+    const centralSpireGroup = new THREE.Group();
+    cityRoot.add(centralSpireGroup);
+
+    // Multi-tiered futuristic needle tower
+    const spireBase = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.92, 0.65, 8), matObsidian);
+    spireBase.position.y = 0.325;
+    spireBase.castShadow = true;
+    spireBase.receiveShadow = true;
+    centralSpireGroup.add(spireBase);
+
+    const spireTier1 = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.68, 1.85, 8), facadeMaterials[0]);
+    spireTier1.position.y = 1.55;
+    spireTier1.castShadow = true;
+    centralSpireGroup.add(spireTier1);
+
+    const spireRing = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.045, 8, 24), matGoldTrim);
+    spireRing.rotation.x = Math.PI / 2;
+    spireRing.position.y = 2.48;
+    centralSpireGroup.add(spireRing);
+
+    const spireTier2 = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.44, 1.55, 8), facadeMaterials[1]);
+    spireTier2.position.y = 3.25;
+    spireTier2.castShadow = true;
+    centralSpireGroup.add(spireTier2);
+
+    const spireCrown = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.75, 8), matGoldTrim);
+    spireCrown.position.y = 4.38;
+    spireCrown.castShadow = true;
+    centralSpireGroup.add(spireCrown);
+
+    const spireNeedle = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.045, 0.85, 6), matCyanGlow);
+    spireNeedle.position.y = 5.08;
+    centralSpireGroup.add(spireNeedle);
+
+    // 4 sliding architectural buttress fins around central spire
+    const spireFins = [];
+    for (let f = 0; f < 4; f++) {
+      const angle = (f * Math.PI) / 2 + Math.PI / 4;
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.7, 0.36), matGoldTrim);
+      fin.position.set(Math.cos(angle) * 0.62, 1.55, Math.sin(angle) * 0.62);
+      fin.rotation.y = -angle;
+      fin.castShadow = true;
+      centralSpireGroup.add(fin);
+      spireFins.push({ mesh: fin, angle });
+    }
+
+    // Inner glowing geometric jewel revealed & amplified during fold
+    const innerJewelGroup = new THREE.Group();
+    innerJewelGroup.position.y = CORE_CENTER_Y;
+    cityRoot.add(innerJewelGroup);
+
+    const jewelCore = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.95, 0),
+      new THREE.MeshStandardMaterial({
+        color: 0x7dd3fc,
+        emissive: 0x38bdf8,
+        emissiveIntensity: 2.6,
+        roughness: 0.15,
+        metalness: 0.3
+      })
+    );
+    innerJewelGroup.add(jewelCore);
+
+    const jewelWire = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(1.32, 0),
+      new THREE.MeshBasicMaterial({
+        color: 0xfde68a,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.75
+      })
+    );
+    innerJewelGroup.add(jewelWire);
+
+    // =========================================================================
+    // 9. COMPOSITE MINIATURE BUILDINGS & FOLD-TO-CRYSTAL TARGETS
+    // =========================================================================
+    // Builds a multi-part skyscraper (podium + shaft + setback + crown/beacon)
+    function buildCompositeTower(spec) {
+      const group = new THREE.Group();
+      const { w, d, h, style, matIdx, accentMat } = spec;
+      const fMat = facadeMaterials[matIdx];
+
+      // Podium base
+      const podiumH = h * 0.16;
+      const podium = new THREE.Mesh(new THREE.BoxGeometry(w * 1.15, podiumH, d * 1.15), matObsidian);
+      podium.position.y = podiumH * 0.5;
+      podium.castShadow = true;
+      podium.receiveShadow = true;
+      group.add(podium);
+
+      // Main illuminated tower shaft
+      const shaftH = h * 0.56;
+      const shaft = new THREE.Mesh(new THREE.BoxGeometry(w, shaftH, d), fMat);
+      shaft.position.y = podiumH + shaftH * 0.5;
+      shaft.castShadow = true;
+      shaft.receiveShadow = true;
+      group.add(shaft);
+
+      // Glowing trim collar between tiers
+      const collar = new THREE.Mesh(new THREE.BoxGeometry(w * 1.05, 0.045, d * 1.05), accentMat);
+      collar.position.y = podiumH + shaftH;
+      group.add(collar);
+
+      // Upper architectural setback
+      const upperH = h * 0.28;
+      const upper = new THREE.Mesh(
+        style === 'cyl'
+          ? new THREE.CylinderGeometry(w * 0.34, w * 0.42, upperH, 8)
+          : new THREE.BoxGeometry(w * 0.68, upperH, d * 0.68),
+        facadeMaterials[(matIdx + 1) % facadeMaterials.length]
+      );
+      upper.position.y = podiumH + shaftH + upperH * 0.5;
+      upper.castShadow = true;
+      group.add(upper);
+
+      // Rooftop detail (antenna / diagonal crown / glowing beacon)
+      const topY = podiumH + shaftH + upperH;
+      if (style === 'spire') {
+        const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.035, h * 0.24, 6), matGoldTrim);
+        mast.position.y = topY + h * 0.12;
+        group.add(mast);
+        const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), accentMat);
+        beacon.position.y = topY + h * 0.24;
+        group.add(beacon);
+      } else if (style === 'slanted') {
+        const cap = new THREE.Mesh(new THREE.ConeGeometry(w * 0.46, h * 0.18, 4), matGoldTrim);
+        cap.position.y = topY + h * 0.09;
+        cap.rotation.y = Math.PI * 0.25;
+        group.add(cap);
+      } else {
+        const halo = new THREE.Mesh(new THREE.TorusGeometry(w * 0.24, 0.022, 6, 16), accentMat);
+        halo.rotation.x = Math.PI / 2;
+        halo.position.y = topY + 0.06;
+        group.add(halo);
+      }
+
+      // Vertical glowing architectural fins on sides
+      const finGeo = new THREE.BoxGeometry(0.04, shaftH * 0.92, 0.05);
+      const fin1 = new THREE.Mesh(finGeo, accentMat);
+      fin1.position.set(w * 0.51, podiumH + shaftH * 0.5, 0);
+      group.add(fin1);
+
+      const fin2 = new THREE.Mesh(finGeo, accentMat);
+      fin2.position.set(-w * 0.51, podiumH + shaftH * 0.5, 0);
+      group.add(fin2);
+
+      return group;
+    }
+
+    const buildings = [];
+    const styles = ['spire', 'slanted', 'cyl'];
+
+    // 4 architectural tiers per sector (8 * 4 = 32 buildings)
+    // When fold=0: organic-feeling urban skyline.
+    // When fold=1: symmetrical stellated 3D geometric crystal around (0, CORE_CENTER_Y, 0)!
+    for (let s = 0; s < SECTORS; s++) {
+      const sectorCenterAngle = s * sectorAngleStep + sectorAngleStep * 0.5;
+
+      const tierConfigs = [
+        // Tier 0: Tall inner-ring skyscrapers -> fold into upper 8-spike crown
+        {
+          rHome: 2.15 + (rand() - 0.5) * 0.25,
+          angOffset: (rand() - 0.5) * 0.14,
+          w: 0.48 + rand() * 0.12,
+          d: 0.48 + rand() * 0.12,
+          h: 2.65 + rand() * 0.75,
+          foldR: 1.55,
+          foldY: CORE_CENTER_Y + 0.75,
+          foldPitch: 0.78, // ~45 deg outward-upward crystal spike
+          foldScale: 0.88
+        },
+        // Tier 1: Mid-high towers -> fold into equatorial turbine star ring
+        {
+          rHome: 3.35 + (rand() - 0.5) * 0.35,
+          angOffset: -0.16 + (rand() - 0.5) * 0.08,
+          w: 0.52 + rand() * 0.14,
+          d: 0.46 + rand() * 0.12,
+          h: 1.95 + rand() * 0.65,
+          foldR: 1.92,
+          foldY: CORE_CENTER_Y,
+          foldPitch: Math.PI * 0.5, // Horizontal radial spoke
+          foldScale: 0.92
+        },
+        // Tier 2: Mid-rise towers -> fold into lower inverted 8-spike calyx
+        {
+          rHome: 3.95 + (rand() - 0.5) * 0.35,
+          angOffset: 0.17 + (rand() - 0.5) * 0.08,
+          w: 0.46 + rand() * 0.12,
+          d: 0.46 + rand() * 0.12,
+          h: 1.55 + rand() * 0.55,
+          foldR: 1.48,
+          foldY: CORE_CENTER_Y - 0.78,
+          foldPitch: Math.PI - 0.78, // Inverted lower crystal spike
+          foldScale: 0.90        },
+        // Tier 3: Outer tech pavilions -> fold into apex geometric halo cap
+        {
+          rHome: 5.15 + (rand() - 0.5) * 0.30,
+          angOffset: (rand() - 0.5) * 0.16,
+          w: 0.44 + rand() * 0.12,
+          d: 0.44 + rand() * 0.12,
+          h: 1.15 + rand() * 0.40,
+          foldR: 0.95,
+          foldY: CORE_CENTER_Y + 1.68,
+          foldPitch: -0.52, // Tilted inward forming upper geometric crown
+          foldScale: 0.85
+        }
+      ];
+
+      tierConfigs.forEach((cfg, tIdx) => {
+        const homeAngle = sectorCenterAngle + cfg.angOffset;
+        const homePos = new THREE.Vector3(
+          Math.cos(homeAngle) * cfg.rHome,
+          0.01,
+          Math.sin(homeAngle) * cfg.rHome
+        );
+
+        const homeQuat = new THREE.Quaternion().setFromEuler(
+          new THREE.Euler(0, -homeAngle + (rand() - 0.5) * 0.25, 0)
+        );
+
+        // Clean symmetrical geometric position & orientation at fold = 1
+        const foldAngle = sectorCenterAngle + (tIdx % 2 === 0 ? 0 : sectorAngleStep * 0.5);
+        const foldPos = new THREE.Vector3(
+          Math.cos(foldAngle) * cfg.foldR,
+          cfg.foldY,
+          Math.sin(foldAngle) * cfg.foldR
+        );
+
+        // Build quaternion: align radially outward, then pitch toward geometric facet
+        const qYaw = new THREE.Quaternion().setFromAxisAngle(
+          new THREE.Vector3(0, 1, 0),
+          -foldAngle + Math.PI * 0.5
+        );
+        const qPitch = new THREE.Quaternion().setFromAxisAngle(
+          new THREE.Vector3(1, 0, 0),
+          cfg.foldPitch
+        );
+        const foldQuat = qYaw.multiply(qPitch);
+
+        const mesh = buildCompositeTower({
+          w: cfg.w,
+          d: cfg.d,
+          h: cfg.h,
+          style: styles[(s + tIdx) % styles.length],
+          matIdx: (s + tIdx) % facadeMaterials.length,
+          accentMat: (s + tIdx) % 2 === 0 ? matCyanGlow : matGoldGlow
+        });
+
+        mesh.position.copy(homePos);
+        mesh.quaternion.copy(homeQuat);
+        cityRoot.add(mesh);
+
+        // Stagger delay: outer buildings begin folding slightly earlier than inner core
+        const stagger = ((cfg.rHome - 2.0) / 3.5) * 0.22 + (s / SECTORS) * 0.08;
+
+        buildings.push({
+          mesh,
+          homePos,
+          homeQuat,
+          foldPos,
+          foldQuat,
+          foldScale: cfg.foldScale,
+          stagger,
+          swirlDir: tIdx % 2 === 0 ? 1 : -1
+        });
+      });
+    }
+
+    // =========================================================================
+    // 10. BENDING & FOLDING ROADS (DYNAMIC GPU-FRIENDLY VERTEX RIBBONS)
+    // =========================================================================
+    const roadsGroup = new THREE.Group();
+    cityRoot.add(roadsGroup);
+
+    // A) 8 Radial Avenues sharing ONE dynamically bent ribbon geometry (99 verts!)
+    const RADIAL_SEGS = 32;
+    const ROAD_HALF_W = 0.21;
+    const radialRoadGeo = new THREE.PlaneGeometry(1, ROAD_HALF_W * 2, RADIAL_SEGS, 1);
+    const radialBaseUV = radialRoadGeo.attributes.uv.array.slice();
+    // Adjust UV repeat along road length
+    for (let i = 0; i < radialBaseUV.length; i += 2) {
+      radialRoadGeo.attributes.uv.array[i] = radialBaseUV[i];
+      radialRoadGeo.attributes.uv.array[i + 1] = radialBaseUV[i + 1] * 3.5;
+    }
+
+    for (let s = 0; s < SECTORS; s++) {
+      const roadMesh = new THREE.Mesh(radialRoadGeo, matRoad);
+      roadMesh.rotation.y = -s * sectorAngleStep;
+      roadMesh.receiveShadow = true;
+      roadsGroup.add(roadMesh);
+    }
+
+    // Updates all 8 radial road avenues simultaneously to bend into geodesic arches
+    function updateRadialRoadsGeometry(fold) {
+      const posAttr = radialRoadGeo.attributes.position;
+      const count = posAttr.count;
+      const cols = RADIAL_SEGS + 1;
+
+      for (let i = 0; i < count; i++) {
+        const col = i % cols;
+        const row = Math.floor(i / cols); // 0 or 1 across road width
+        const u = col / RADIAL_SEGS;      // 0 (inner plaza) -> 1 (outer rim)
+        const vSide = row === 0 ? -1 : 1;
+
+        // Flat road coordinates
+        const flatR = PLATFORM_INNER_R + u * (PLATFORM_OUTER_R - PLATFORM_INNER_R);
+        const flatY = 0.025;
+        const flatZ = vSide * ROAD_HALF_W;
+
+        // Folded geodesic arch coordinates wrapping gracefully around the crystal
+        const archR = 2.65 * Math.sin(u * Math.PI * 0.88) + 0.32;
+        const archY = CORE_CENTER_Y - 2.25 * Math.cos(u * Math.PI * 0.95) + 0.45 * Math.sin(u * Math.PI);
+        const helicalZ = vSide * ROAD_HALF_W * (1 - fold * 0.25) + Math.sin(u * Math.PI) * 0.65 * fold;
+
+        const r = THREE.MathUtils.lerp(flatR, archR, fold);
+        const y = THREE.MathUtils.lerp(flatY, archY, fold);
+        const z = THREE.MathUtils.lerp(flatZ, helicalZ, fold);
+
+        posAttr.setXYZ(i, r, y, z);
+      }
+      posAttr.needsUpdate = true;
+      radialRoadGeo.computeVertexNormals();
+    }
+    updateRadialRoadsGeometry(0);
+
+    // B) 2 Concentric Ring Roads split into 8 curved arcs each (16 folding ribbons)
+    const ARC_SEGS = 16;
+    function createRingArcGeometry(radius, halfWidth) {
+      const geo = new THREE.PlaneGeometry(1, halfWidth * 2, ARC_SEGS, 1);
+      const pos = geo.attributes.position;
+      const uv = geo.attributes.uv;
+      const cols = ARC_SEGS + 1;
+      const span = sectorAngleStep * 0.88;
+
+      for (let i = 0; i < pos.count; i++) {
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        const u = col / ARC_SEGS - 0.5;
+        const angle = u * span;
+        const r = radius + (row === 0 ? -halfWidth : halfWidth);
+        pos.setXYZ(i, Math.cos(angle) * r, 0, Math.sin(angle) * r);
+        uv.setXY(i, row, (col / ARC_SEGS) * 2.2);
+      }
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    const innerRingArcGeo = createRingArcGeometry(2.78, 0.16);
+    const outerRingArcGeo = createRingArcGeometry(4.65, 0.18);
+    const ringArcs = [];
+
+    [
+      { geo: innerRingArcGeo, rHome: 2.78, rFold: 2.55, tiltSign: 1, yFold: CORE_CENTER_Y },
+      { geo: outerRingArcGeo, rHome: 4.65, rFold: 3.05, tiltSign: -1, yFold: CORE_CENTER_Y }
+    ].forEach((ringSpec, rIdx) => {
+      for (let s = 0; s < SECTORS; s++) {
+        const pivot = new THREE.Group();
+        const baseAngle = s * sectorAngleStep + sectorAngleStep * 0.5;
+        pivot.rotation.y = baseAngle;
+        roadsGroup.add(pivot);
+
+        const arcMesh = new THREE.Mesh(ringSpec.geo, matRoad);
+        arcMesh.position.y = 0.03;
+        arcMesh.receiveShadow = true;
+        pivot.add(arcMesh);
+
+        ringArcs.push({
+          pivot,
+          mesh: arcMesh,
+          baseAngle,
+          rIdx,
+          tiltDir: (s % 2 === 0 ? 1 : -1) * ringSpec.tiltSign,
+          scaleTarget: ringSpec.rFold / ringSpec.rHome,
+          yFold: ringSpec.yFold
+        });
+      }
+    });
+
+    // =========================================================================
+    // 11. MOVING TRAFFIC / DATA DRONES (SLOW CINEMATIC ORBITS)
+    // =========================================================================
+    const drones = [];
+    const droneGeo = new THREE.CapsuleGeometry(0.032, 0.14, 4, 6);
+    droneGeo.rotateZ(Math.PI / 2);
+
+    for (let i = 0; i < 24; i++) {
+      const isCyan = i % 2 === 0;
+      const mesh = new THREE.Mesh(droneGeo, isCyan ? matCyanGlow : matGoldGlow);
+      cityRoot.add(mesh);
+      drones.push({
+        mesh,
+        ringR: i < 12 ? 2.78 : 4.65,
+        phase: (i / 12) * Math.PI * 2,
+        cyclesPerLoop: i < 12 ? 2 : -1, // Deliberate, slower motion across the 120s sequence
+        laneOffset: (i % 3 - 1) * 0.055,
+        orbitTilt: (i % 4 - 1.5) * 0.35
+      });
+    }
+
+    // =========================================================================
+    // 12. CINEMATIC CLOSED-LOOP CAMERA CHOREOGRAPHY (120s sequence)
+    // =========================================================================
+    // Closed Catmull-Rom spline carries the camera through the full two-minute sequence.
+    const camPosCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.0, 15.2, 25.5),   // Opening: High cosmic approach
+      new THREE.Vector3(10.2, 7.8, 20.0),   // Early sequence: Swoop down toward skyline
+      new THREE.Vector3(16.4, 4.3, 8.6),    // City reveal: Low dramatic skyline orbit
+      new THREE.Vector3(11.6, 5.1, -13.8),  // City reveal: Sweeping behind city
+      new THREE.Vector3(-8.4, 9.6, -19.2),  // Mid-sequence: Rising as fold wave begins
+      new THREE.Vector3(-18.2, 11.0, -3.4), // Mid-sequence: Side vista during transformation
+      new THREE.Vector3(-13.4, 8.4, 15.2),  // Transformation: Converging geometry
+      new THREE.Vector3(-3.4, 5.0, 16.4),   // Transformation: Hero framing on crystal core
+      new THREE.Vector3(6.8, 4.4, 14.6),    // Crystal reveal: Intimate orbit around artifact
+      new THREE.Vector3(5.4, 11.8, 22.0)    // Ending: Rising smoothly as city blooms open
+    ], true, 'catmullrom', 0.5);
+
+    const camTargetCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 1.0, 0),
+      new THREE.Vector3(0, 1.5, 0),
+      new THREE.Vector3(0, 1.8, 0),
+      new THREE.Vector3(0, 1.7, 0),
+      new THREE.Vector3(0, 1.9, 0),
+      new THREE.Vector3(0, 2.2, 0),
+      new THREE.Vector3(0, 2.35, 0),
+      new THREE.Vector3(0, 2.35, 0),
+      new THREE.Vector3(0, 2.35, 0),
+      new THREE.Vector3(0, 1.5, 0)
+    ], true, 'catmullrom', 0.5);
+
+    // =========================================================================
+    // 13. EASING & ENVELOPE FUNCTIONS
+    // =========================================================================
+    function easeInOutCubic(x) {
+      return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    }
+
+    function easeInOutQuint(x) {
+      return x < 0.5 ? 16 * x * x * x * x * x : 1 - Math.pow(-2 * x + 2, 5) / 2;
+    }
+
+    function clamp01(x) {
+      return Math.max(0, Math.min(1, x));
+    }
+
+    // Two-minute story arc:
+    // 00-48s: establish the miniature city, skyline, roads and moving traffic.
+    // 48-84s: a gradual, staggered origami transformation into the crystal.
+    // 84-105s: hold on the completed glowing geometric structure.
+    // 105-120s: unfold back into the city for a clean cinematic loop point.
+    function computeFoldFactor(t, stagger = 0) {
+      const foldStart = 48.0;
+      const foldEnd = 84.0;
+      const holdEnd = 105.0;
+      const unfoldEnd = 120.0;
+      if (t < foldStart) return 0;
+      if (t < foldEnd) {
+        const raw = (t - foldStart) / (foldEnd - foldStart);
+        const staggered = clamp01((raw - stagger * 0.35) / (1 - stagger * 0.35));
+        return easeInOutQuint(staggered);
+      }
+      if (t < holdEnd) return 1;
+      const rawUnfold = (t - holdEnd) / (unfoldEnd - holdEnd);
+      const staggeredUnfold = clamp01((rawUnfold - (0.3 - stagger) * 0.25) / 0.82);
+      return 1 - easeInOutCubic(staggeredUnfold);
+    }
+
+    // =========================================================================
+    // 14. ANIMATION LOOP (REQUESTANIMATIONFRAME — 120 SECOND MASTER TIMELINE)
+    // =========================================================================
+    const tmpPos = new THREE.Vector3();
+    const tmpQuat = new THREE.Quaternion();
+    const tmpCamPos = new THREE.Vector3();
+    const tmpCamTarget = new THREE.Vector3();
+    const swirlAxis = new THREE.Vector3(0, 1, 0);
+    const swirlQuat = new THREE.Quaternion();
+
+    const startTime = performance.now();
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+
+      const elapsedSec = (now - startTime) * 0.001;
+      const t = elapsedSec % LOOP_DURATION;
+      const loopNorm = t / LOOP_DURATION; // [0, 1)
+      const twoPiLoop = loopNorm * Math.PI * 2;
+
+      // 1. Update Sky & Space Particles (exact periodic motion)
+      skyMat.uniforms.uTime.value = t;
+      starField.rotation.y = twoPiLoop * 0.05;
+
+      const dPos = dustGeo.attributes.position;
+      for (let i = 0; i < DUST_COUNT; i++) {
+        const d = dustData[i];
+        const a = d.angle + twoPiLoop * d.dir;
+        const y = d.y + Math.sin(twoPiLoop * d.bobFreq + d.angle) * d.bobAmp;
+        dPos.setXYZ(i, Math.cos(a) * d.radius, y, Math.sin(a) * d.radius);
+      }
+      dPos.needsUpdate = true;
+
+      // 2. Global city hover & smooth fold amount
+      const globalFold = computeFoldFactor(t, 0.12);
+      cityRoot.position.y = Math.sin(twoPiLoop * 2) * 0.18;
+      // Rotate entire geometric artifact smoothly while folded (exact 0 net drift at loop end!)
+      cityRoot.rotation.y = globalFold * Math.sin(twoPiLoop) * 0.45;
+
+      // 3. Camera along seamless closed spline
+      camPosCurve.getPointAt(loopNorm, tmpCamPos);
+      camTargetCurve.getPointAt(loopNorm, tmpCamTarget);
+      camera.position.copy(tmpCamPos);
+      camera.lookAt(tmpCamTarget);
+
+      // 4. Platform Sectors & Outer Lotus Petals folding upward
+      const sectorFold = computeFoldFactor(t, 0.06);
+      for (let s = 0; s < SECTORS; s++) {
+        const wave = computeFoldFactor(t, (s / SECTORS) * 0.18);
+        sectorPivotGroups[s].rotation.z = wave * 1.18;     // ~68 deg upward lotus cradle
+        outerPetalGroups[s].rotation.z = wave * 1.06;      // ~61 deg extra inward cap
+      }
+
+      // Tuck trees & streetlights slightly inside the closing shell
+      for (let i = 0; i < dynamicPropsOnSectors.length; i++) {
+        const p = dynamicPropsOnSectors[i];
+        const sc = p.baseScale * (1 - sectorFold * 0.42);
+        p.mesh.scale.setScalar(sc);
+      }
+
+      // 5. Central Spire & Inner Octahedral Jewel
+      centralSpireGroup.position.y = globalFold * 0.45;
+      centralSpireGroup.rotation.y = twoPiLoop * (1 + globalFold * 2);
+      for (let f = 0; f < spireFins.length; f++) {
+        const fin = spireFins[f];
+        const rad = 0.62 + globalFold * 0.38;
+        fin.mesh.position.set(
+          Math.cos(fin.angle) * rad,
+          1.55 + globalFold * 0.55,
+          Math.sin(fin.angle) * rad
+        );
+      }
+
+      const jewelScale = 0.35 + globalFold * 0.92;
+      innerJewelGroup.scale.setScalar(jewelScale);
+      jewelCore.rotation.y = twoPiLoop * 2;
+      jewelCore.rotation.x = twoPiLoop;
+      jewelWire.rotation.y = -twoPiLoop * 2;
+      jewelWire.rotation.z = twoPiLoop;
+
+      // Core & thruster pulse
+      coreLight.intensity = 1.6 + globalFold * 4.5 + Math.sin(twoPiLoop * 4) * 0.4;
+      thrusterRing1.rotation.z = twoPiLoop * 2;
+      thrusterRing1.scale.setScalar(1 - globalFold * 0.35);
+      thrusterRing2.rotation.z = -twoPiLoop * 1;
+      thrusterRing2.scale.setScalar(1 - globalFold * 0.48);
+      reactorCoreBottom.rotation.y = twoPiLoop * 3;
+      coneMat.opacity = 0.15 * (1 - globalFold * 0.7);
+
+      // 6. Buildings: lift, tilt, spiral, and interlock into 3D crystal polyhedron
+      for (let i = 0; i < buildings.length; i++) {
+        const b = buildings[i];
+        const f = computeFoldFactor(t, b.stagger);
+
+        tmpPos.lerpVectors(b.homePos, b.foldPos, f);
+        // Parabolic radial lift arc during mid-transition
+        const arcLift = Math.sin(f * Math.PI) * 1.15;
+        tmpPos.y += arcLift;
+
+        // Subtle orbital swirl during the fold motion
+        const swirl = Math.sin(f * Math.PI) * 0.55 * b.swirlDir;
+        const cosS = Math.cos(swirl);
+        const sinS = Math.sin(swirl);
+        const rx = tmpPos.x * cosS - tmpPos.z * sinS;
+        const rz = tmpPos.x * sinS + tmpPos.z * cosS;
+        tmpPos.x = rx;
+        tmpPos.z = rz;
+
+        tmpQuat.slerpQuaternions(b.homeQuat, b.foldQuat, f);
+        swirlQuat.setFromAxisAngle(swirlAxis, swirl);
+        tmpQuat.premultiply(swirlQuat);
+
+        b.mesh.position.copy(tmpPos);
+        b.mesh.quaternion.copy(tmpQuat);
+        b.mesh.scale.setScalar(THREE.MathUtils.lerp(1.0, b.foldScale, f));
+      }
+
+      // 7. Bend Radial Roads into geodesic ribs & tilt Ring Roads into astrolabe rings
+      const roadFold = computeFoldFactor(t, 0.08);
+      updateRadialRoadsGeometry(roadFold);
+
+      for (let i = 0; i < ringArcs.length; i++) {
+        const ra = ringArcs[i];
+        ra.pivot.rotation.y = ra.baseAngle + roadFold * (ra.rIdx === 0 ? 1 : -1) * Math.PI * 0.5;
+        ra.mesh.position.y = THREE.MathUtils.lerp(0.03, ra.yFold, roadFold);
+        ra.mesh.scale.setScalar(THREE.MathUtils.lerp(1.0, ra.scaleTarget, roadFold));
+        ra.mesh.rotation.z = roadFold * 0.72 * ra.tiltDir;
+        ra.mesh.rotation.x = roadFold * 0.45 * ra.tiltDir;
+      }
+
+      // 8. Traffic / Data Drones: cruise roads -> ascend into orbital rings around crystal
+      for (let i = 0; i < drones.length; i++) {
+        const d = drones[i];
+        const ang = d.phase + twoPiLoop * d.cyclesPerLoop;
+        const r = THREE.MathUtils.lerp(d.ringR + d.laneOffset, 3.25 + (i % 3) * 0.35, globalFold);
+        const yOrbit = CORE_CENTER_Y + Math.sin(ang * 2) * (0.95 * globalFold);
+        const y = THREE.MathUtils.lerp(0.09, yOrbit, globalFold);
+
+        d.mesh.position.set(Math.cos(ang) * r, y, Math.sin(ang) * r);
+        d.mesh.rotation.y = -ang + Math.PI * 0.5;
+        d.mesh.rotation.z = globalFold * d.orbitTilt;
+      }
+
+      // 9. Render frame with selective bloom
+      composer.render();
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
